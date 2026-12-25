@@ -25,7 +25,7 @@ The PMOS channel length (+11.1%) and the n⁺ depth (−10.5%) are slightly outs
 | `silvaco/` | Complete Athena and Atlas deck, `cmos_inverter.in` |
 | `report/` | Phase 3 report (PDF, LaTeX source and figures) |
 | `phase2/` | Analytical calculations and simulation plan |
-| `results/` | Atlas log files and the graphs drawn from them |
+| `results/` | Athena structure files, extracted values, Atlas log files and the graphs drawn from them |
 | `docs/` | Interactive 3D model, `index.html` |
 
 ## How to use

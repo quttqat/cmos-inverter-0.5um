@@ -1,0 +1,466 @@
+nwell_surf=3.4722e+016 atoms/cm3  X.val=1.35
+
+pwell_surf=3.49553e+016 atoms/cm3  X.val=4.15
+
+nwell_peak=3.47217e+016 atoms/cm3  X.val=1.35
+
+Extracting 2D concentration within area minimum (4.1,0), maximum (4.2,2)
+pwell_peak=3.51659e+016 atoms/cm3
+
+tsi_before=79924.7 angstroms (7.99247 um)  X.val=2.75
+
+tsi_after=77750 angstroms (7.775 um)  X.val=2.75
+
+tfox=5000.64 angstroms (0.500064 um)  X.val=2.75
+
+dratio=0.434884 
+
+tox_pmos=134.07 angstroms (0.013407 um)  X.val=1.35
+
+tox_nmos=134.028 angstroms (0.0134028 um)  X.val=4.15
+
+xj_pldd_implanted=0.0740644 um from top of first Silicon layer  X.val=0.8
+
+xj_nldd_implanted=0.0464625 um from top of first Silicon layer  X.val=4.7
+
+vtn_1d=0.79809 V  X.val=4.15
+
+vtp_1d=-0.822763 V  X.val=1.35
+
+Xp_left=0.344165 um from top of first Silicon layer  Y.val=0.025
+
+Xp_right=0.803917 um from top of first Silicon layer  Y.val=0.025
+
+leff_pmos=0.459752 
+
+Xn_left=0.354871 um from top of second Silicon layer  Y.val=0.025
+
+Xn_right=0.83254 um from top of second Silicon layer  Y.val=0.025
+
+leff_nmos=0.477669 
+
+Rp_left=0.345177   Y.val=0.025
+
+Rp_right=0.802721   Y.val=0.025
+
+leff_pmos_check=0.457544 
+
+Rn_left=0.357506   Y.val=0.025
+
+Rn_right=0.831463   Y.val=0.025
+
+leff_nmos_check=0.473957 
+
+xj_psd=0.342247 um from top of first Silicon layer  X.val=0.8
+
+xj_nsd=0.232786 um from top of first Silicon layer  X.val=4.7
+
+xj_pldd=0.159097 um from top of first Silicon layer  X.val=1.09
+
+xj_nldd=0.0100435 um from top of first Silicon layer  X.val=4.41
+
+xj_nwell=2.2701 um from top of first Silicon layer  X.val=0.8
+
+xj_pwell=2.05966   X.val=4.15
+
+pch_surf=1.70237e+017 atoms/cm3  X.val=1.35
+
+nch_surf=1.12827e+017 atoms/cm3  X.val=4.15
+
+pch_peak=1.92946e+017 atoms/cm3  X.val=1.35
+
+Extracting 2D concentration within area minimum (4.1,0), maximum (4.2,1)
+nch_peak=2.30024e+017 atoms/cm3
+
+psd_surf=4.24495e+019 atoms/cm3  X.val=0.8
+
+nsd_surf=6.01478e+019 atoms/cm3  X.val=4.7
+
+psd_peak=1.0257e+020 atoms/cm3  X.val=0.8
+
+nsd_peak=8.83727e+019 atoms/cm3  X.val=4.7
+
+rs_psd=90.1249 ohm/square  X.val=0.8
+
+rs_nsd=195.487 ohm/square  X.val=4.7
+
+rs_pch_body=1210.51 ohm/square  X.val=1.35
+
+rs_nch_body=42.6371 ohm/square  X.val=4.15
+
+rs_pch=34597.1 ohm/square  X.val=1.35
+
+rs_nch=4229.6 ohm/square  X.val=4.15
+
+nwell_surf=3.4722e+016 atoms/cm3  X.val=1.35
+
+pwell_surf=3.49553e+016 atoms/cm3  X.val=4.15
+
+nwell_peak=3.47217e+016 atoms/cm3  X.val=1.35
+
+Extracting 2D concentration within area minimum (4.1,0), maximum (4.2,2)
+pwell_peak=3.51659e+016 atoms/cm3
+
+tsi_before=79924.7 angstroms (7.99247 um)  X.val=2.75
+
+tsi_after=77750 angstroms (7.775 um)  X.val=2.75
+
+tfox=5000.64 angstroms (0.500064 um)  X.val=2.75
+
+dratio=0.434884 
+
+tox_pmos=134.07 angstroms (0.013407 um)  X.val=1.35
+
+tox_nmos=134.028 angstroms (0.0134028 um)  X.val=4.15
+
+xj_pldd_implanted=0.0740644 um from top of first Silicon layer  X.val=0.8
+
+xj_nldd_implanted=0.0464625 um from top of first Silicon layer  X.val=4.7
+
+vtn_1d=0.79809 V  X.val=4.15
+
+vtp_1d=-0.822763 V  X.val=1.35
+
+Xp_left=0.344165 um from top of first Silicon layer  Y.val=0.025
+
+Xp_right=0.803917 um from top of first Silicon layer  Y.val=0.025
+
+leff_pmos=0.459752 
+
+Xn_left=0.354871 um from top of second Silicon layer  Y.val=0.025
+
+Xn_right=0.83254 um from top of second Silicon layer  Y.val=0.025
+
+leff_nmos=0.477669 
+
+Rp_left=0.345177   Y.val=0.025
+
+Rp_right=0.802721   Y.val=0.025
+
+leff_pmos_check=0.457544 
+
+Rn_left=0.357506   Y.val=0.025
+
+Rn_right=0.831463   Y.val=0.025
+
+leff_nmos_check=0.473957 
+
+xj_psd=0.342247 um from top of first Silicon layer  X.val=0.8
+
+xj_nsd=0.232786 um from top of first Silicon layer  X.val=4.7
+
+xj_pldd=0.159097 um from top of first Silicon layer  X.val=1.09
+
+xj_nldd=0.0100435 um from top of first Silicon layer  X.val=4.41
+
+xj_nwell=2.2701 um from top of first Silicon layer  X.val=0.8
+
+xj_pwell=2.05966   X.val=4.15
+
+pch_surf=1.70237e+017 atoms/cm3  X.val=1.35
+
+nch_surf=1.12827e+017 atoms/cm3  X.val=4.15
+
+pch_peak=1.92946e+017 atoms/cm3  X.val=1.35
+
+Extracting 2D concentration within area minimum (4.1,0), maximum (4.2,1)
+nch_peak=2.30024e+017 atoms/cm3
+
+psd_surf=4.24495e+019 atoms/cm3  X.val=0.8
+
+nsd_surf=6.01478e+019 atoms/cm3  X.val=4.7
+
+psd_peak=1.0257e+020 atoms/cm3  X.val=0.8
+
+nsd_peak=8.83727e+019 atoms/cm3  X.val=4.7
+
+rs_psd=90.1249 ohm/square  X.val=0.8
+
+rs_nsd=195.487 ohm/square  X.val=4.7
+
+rs_pch_body=1210.51 ohm/square  X.val=1.35
+
+rs_nch_body=42.6371 ohm/square  X.val=4.15
+
+rs_pch=34597.1 ohm/square  X.val=1.35
+
+rs_nch=4229.6 ohm/square  X.val=4.15
+
+vtn=0.714852 
+
+ion_n=2.91325e-005 
+
+ioff_n=2.92281e-014 
+
+ss_n_mV_dec=97.9669 
+
+vtp_abs=0.709337 
+
+ion_p=1.09936e-005 
+
+ioff_p=7.18651e-015 
+
+ss_p_mV_dec=95.4556 
+
+voh=3.3 
+
+vol=0.00360059 
+
+vin_switch=1.38243 
+
+max_gain=-25.9071 
+
+i_short_peak=3.08015e-005 
+
+nwell_surf=3.4722e+016 atoms/cm3  X.val=1.35
+
+pwell_surf=3.49553e+016 atoms/cm3  X.val=4.15
+
+nwell_peak=3.47217e+016 atoms/cm3  X.val=1.35
+
+Extracting 2D concentration within area minimum (4.1,0), maximum (4.2,2)
+pwell_peak=3.51659e+016 atoms/cm3
+
+tsi_before=79924.7 angstroms (7.99247 um)  X.val=2.75
+
+tsi_after=77750 angstroms (7.775 um)  X.val=2.75
+
+tfox=5000.64 angstroms (0.500064 um)  X.val=2.75
+
+dratio=0.434884 
+
+tox_pmos=134.071 angstroms (0.0134071 um)  X.val=1.35
+
+tox_nmos=134.028 angstroms (0.0134028 um)  X.val=4.15
+
+xj_pldd=0.0955796 um from top of first Silicon layer  X.val=1.05
+
+xj_nldd=0.0632163 um from top of first Silicon layer  X.val=4.45
+
+vtn_1d=0.798094 V  X.val=4.15
+
+vtp_1d=-0.822758 V  X.val=1.35
+
+Xp_left=0.350235 um from top of first Silicon layer  Y.val=0.025
+
+Xp_right=0.794694 um from top of first Silicon layer  Y.val=0.025
+
+leff_pmos=0.444459 
+
+Xn_left=0.358849 um from top of second Silicon layer  Y.val=0.025
+
+Xn_right=0.787785 um from top of second Silicon layer  Y.val=0.025
+
+leff_nmos=0.428936 
+
+Rp_left=0.35165   Y.val=0.025
+
+Rp_right=0.793084   Y.val=0.025
+
+leff_pmos_check=0.441434 
+
+Rn_left=0.360211   Y.val=0.025
+
+Rn_right=0.785726   Y.val=0.025
+
+leff_nmos_check=0.425515 
+
+xj_psd=0.281426 um from top of first Silicon layer  X.val=0.8
+
+xj_nsd=0.179004 um from top of first Silicon layer  X.val=4.7
+
+xj_pldd=0.0955209 um from top of first Silicon layer  X.val=1.09
+
+xj_nldd=0.0592529 um from top of first Silicon layer  X.val=4.41
+
+xj_nwell=2.2701 um from top of first Silicon layer  X.val=0.8
+
+xj_pwell=2.05966   X.val=4.15
+
+pch_surf=1.70228e+017 atoms/cm3  X.val=1.35
+
+nch_surf=1.12827e+017 atoms/cm3  X.val=4.15
+
+pch_peak=1.92891e+017 atoms/cm3  X.val=1.35
+
+Extracting 2D concentration within area minimum (4.1,0), maximum (4.2,1)
+nch_peak=2.30023e+017 atoms/cm3
+
+field_boron=3.63454e+016 atoms/cm3  X.val=3.05
+
+field_phosphorus=4.89608e+016 atoms/cm3  X.val=3.05
+
+psd_surf=8.38059e+019 atoms/cm3  X.val=0.8
+
+nsd_surf=6.03516e+019 atoms/cm3  X.val=4.7
+
+psd_peak=1.21854e+020 atoms/cm3  X.val=0.8
+
+nsd_peak=8.8356e+019 atoms/cm3  X.val=4.7
+
+rs_psd=102.438 ohm/square  X.val=0.8
+
+rs_nsd=199.744 ohm/square  X.val=4.7
+
+rs_pch_body=1210.5 ohm/square  X.val=1.35
+
+rs_nch_body=42.6371 ohm/square  X.val=4.15
+
+rs_pch=34596.6 ohm/square  X.val=1.35
+
+rs_nch=4229.64 ohm/square  X.val=4.15
+
+vtn=0.71273 
+
+ion_n=3.47293e-005 
+
+ioff_n=3.62116e-014 
+
+ss_n_mV_dec=98.0756 
+
+vtp_abs=38.37 
+
+ion_p=7.08783e-015 
+
+ioff_p=4.99958e-015 
+
+ss_p_mV_dec=-81615.1 
+
+voh=3.3 
+
+vol=0.339424 
+
+vin_switch=1.9447 
+
+max_gain=-5.89582 
+
+i_short_peak=0.000111373 
+
+i_static=0.000110604 
+
+nwell_surf=3.4722e+016 atoms/cm3  X.val=1.35
+
+pwell_surf=3.49553e+016 atoms/cm3  X.val=4.15
+
+nwell_peak=3.47217e+016 atoms/cm3  X.val=1.35
+
+Extracting 2D concentration within area minimum (4.1,0), maximum (4.2,2)
+pwell_peak=3.51659e+016 atoms/cm3
+
+tsi_before=79924.7 angstroms (7.99247 um)  X.val=2.75
+
+tsi_after=77750 angstroms (7.775 um)  X.val=2.75
+
+tfox=5000.64 angstroms (0.500064 um)  X.val=2.75
+
+dratio=0.434884 
+
+tox_pmos=134.071 angstroms (0.0134071 um)  X.val=1.35
+
+tox_nmos=134.028 angstroms (0.0134028 um)  X.val=4.15
+
+xj_pldd_implanted=0.0955796 um from top of first Silicon layer  X.val=1.05
+
+xj_nldd_implanted=0.0632163 um from top of first Silicon layer  X.val=4.45
+
+vtn_1d=0.798092 V  X.val=4.15
+
+vtp_1d=-0.822749 V  X.val=1.35
+
+Xp_left=0.35021 um from top of first Silicon layer  Y.val=0.025
+
+Xp_right=0.794698 um from top of first Silicon layer  Y.val=0.025
+
+leff_pmos=0.444488 
+
+Xn_left=0.35885 um from top of second Silicon layer  Y.val=0.025
+
+Xn_right=0.787784 um from top of second Silicon layer  Y.val=0.025
+
+leff_nmos=0.428934 
+
+Rp_left=0.351611   Y.val=0.025
+
+Rp_right=0.793092   Y.val=0.025
+
+leff_pmos_check=0.441481 
+
+Rn_left=0.360211   Y.val=0.025
+
+Rn_right=0.785726   Y.val=0.025
+
+leff_nmos_check=0.425515 
+
+xj_psd=0.236293 um from top of first Silicon layer  X.val=0.8
+
+xj_nsd=0.179004 um from top of first Silicon layer  X.val=4.7
+
+xj_pldd=0.11256 um from top of first Silicon layer  X.val=1.05
+
+xj_nldd=0.0690871 um from top of first Silicon layer  X.val=4.45
+
+xj_nwell=2.2701 um from top of first Silicon layer  X.val=0.8
+
+xj_pwell=2.05966   X.val=4.15
+
+pch_surf=1.7022e+017 atoms/cm3  X.val=1.35
+
+nch_surf=1.12828e+017 atoms/cm3  X.val=4.15
+
+pch_peak=1.92843e+017 atoms/cm3  X.val=1.35
+
+Extracting 2D concentration within area minimum (4.1,0), maximum (4.2,1)
+nch_peak=2.30021e+017 atoms/cm3
+
+field_boron=9.96883e+016 atoms/cm3  X.val=3.05
+
+field_phosphorus=4.88685e+016 atoms/cm3  X.val=3.05
+
+psd_surf=1.07162e+020 atoms/cm3  X.val=0.8
+
+nsd_surf=6.035e+019 atoms/cm3  X.val=4.7
+
+psd_peak=1.42124e+020 atoms/cm3  X.val=0.8
+
+nsd_peak=8.83539e+019 atoms/cm3  X.val=4.7
+
+rs_psd=114.939 ohm/square  X.val=0.8
+
+rs_nsd=199.742 ohm/square  X.val=4.7
+
+rs_pch_body=1210.49 ohm/square  X.val=1.35
+
+rs_nch_body=42.6372 ohm/square  X.val=4.15
+
+rs_pch=34595.7 ohm/square  X.val=1.35
+
+rs_nch=4229.67 ohm/square  X.val=4.15
+
+vtn=0.712729 
+
+ion_n=3.47294e-005 
+
+ioff_n=3.62123e-014 
+
+ss_n_mV_dec=98.0754 
+
+vtp_abs=0.712838 
+
+ion_p=1.1015e-005 
+
+ioff_p=7.17325e-015 
+
+ss_p_mV_dec=95.7046 
+
+voh=3.3 
+
+vol=3.65157e-011 
+
+vin_switch=1.32932 
+
+max_gain=-25.497 
+
+i_short_peak=3.22347e-005 
+
+i_static=3.27363e-014 
+
