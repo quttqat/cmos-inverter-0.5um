@@ -3,6 +3,8 @@
 Process design, simulation and electrical verification of a planar CMOS inverter (Structure 1) in Silvaco Athena and Atlas.
 NANENG 301, Fabrication Techniques, Fall 2026, Zewail City of Science and Technology.
 
+**[Open the interactive 3D model](https://quttqat.github.io/cmos-inverter-0.5um/)**
+
 ## Results
 
 | Parameter | Target | Simulated |
@@ -31,7 +33,8 @@ The PMOS channel length (+11.1%) and the n⁺ depth (−10.5%) are slightly outs
 ## How to use
 
 - **Simulation:** open `silvaco/cmos_inverter.in` in DeckBuild and run it. It writes 30 structure files and three Atlas log files.
-- **3D model:** download `docs/index.html` and open it in a browser. It works offline. It shows 20 process steps, every layer, and how the inverter switches.
+- **3D model:** open the [3D page](https://quttqat.github.io/cmos-inverter-0.5um/), or download `docs/index.html` to use it offline. It shows 20 process steps, every layer, and how the inverter switches.
+- **Optimizer:** run `python phase2/cmos_05um_optimizer.py` (needs NumPy).
 - **Report:** compile `report/phase3_report.tex` with pdfLaTeX, or read `report/phase3_report.pdf`.
 
 ## Team
