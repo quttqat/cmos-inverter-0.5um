@@ -1,0 +1,434 @@
+go athena simflags="-P 4"
+
+# Mesh
+line x loc=0.00 spac=0.10
+line x loc=0.30 spac=0.06
+line x loc=0.80 spac=0.06
+line x loc=1.10 spac=0.012
+line x loc=1.35 spac=0.04
+line x loc=1.60 spac=0.012
+line x loc=1.90 spac=0.06
+line x loc=2.40 spac=0.06
+line x loc=2.75 spac=0.10
+line x loc=3.10 spac=0.06
+line x loc=3.60 spac=0.06
+line x loc=3.90 spac=0.012
+line x loc=4.15 spac=0.04
+line x loc=4.40 spac=0.012
+line x loc=4.70 spac=0.06
+line x loc=5.20 spac=0.06
+line x loc=5.50 spac=0.10
+line y loc=6.0 spac=0.10
+line y loc=8.0 spac=0.50
+
+# p+ substrate, target 1e19 cm-3
+init silicon c.boron=1e19 orientation=100 two.d
+structure outf=01.Substrate.str
+
+# p- epitaxy, target 6 um, 1e15 cm-3
+epitaxy time=6 temp=1100 thickness=6 divisions=85 dy=0.003 ydy=0.0 c.boron=1e15
+structure outf=02.Epitaxy6Minutes.str
+
+# Pad oxide
+diffus time=25 temp=950 dryo2
+structure outf=03.PadOxide25Minutes.str
+
+# n-well implant
+deposit photoresist thick=1.5 divisions=4
+etch photoresist left p1.x=2.75
+implant phosphor dose=4e12 energy=100 tilt=7 rotation=30 crystal
+strip photoresist
+structure outf=04.NWellImplant.str
+
+# p-well implant
+deposit photoresist thick=1.5 divisions=4
+etch photoresist right p1.x=2.75
+implant boron dose=4e12 energy=50 tilt=7 rotation=30 crystal
+strip photoresist
+structure outf=05.PWellImplant.str
+
+# Well drive-in, target 2.2 um, 4e16 cm-3
+diffus time=390 temp=1100 nitro
+structure outf=06.WellDriveIn390Minutes.str
+
+extract name="nwell_surf" surf.conc impurity="Phosphorus" material="Silicon" mat.occno=1 x.val=1.35
+
+extract name="pwell_surf" surf.conc impurity="Boron" material="Silicon" mat.occno=1 x.val=4.15
+
+extract name="nwell_peak" max.conc impurity="Phosphorus" material="Silicon" mat.occno=1 x.val=1.35
+
+extract name="pwell_peak" 2d.max.conc impurity="Boron" material="Silicon" x.min=4.1 x.max=4.2 y.min=0.0 y.max=2.0
+
+# Nitride mask
+deposit nitride thick=0.15 divisions=5
+etch nitride left p1.x=0.30
+etch nitride start x=2.40 y=-20
+etch cont x=3.10 y=-20
+etch cont x=3.10 y=10
+etch done x=2.40 y=10
+etch nitride right p1.x=5.20
+structure outf=07.NitrideMask.str
+
+extract name="tsi_before" thickness material="Silicon" mat.occno=1 x.val=2.75
+
+# LOCOS field oxide, target 500 nm
+diffus time=80 temp=1000 weto2
+structure outf=08.LOCOS80Minutes.str
+
+extract name="tsi_after" thickness material="Silicon" mat.occno=1 x.val=2.75
+
+extract name="tfox" thickness material="SiO~2" mat.occno=1 x.val=2.75
+
+extract name="dratio" ($"tsi_before"-$"tsi_after")/$"tfox"
+
+# Nitride and pad oxide strip
+etch nitride all
+etch oxide dry thick=0.03
+structure outf=09.NitrideStrip.str
+
+# Channel-stop implant
+deposit photoresist thick=1.5 divisions=4
+etch photoresist start x=2.85 y=-20
+etch cont x=3.25 y=-20
+etch cont x=3.25 y=10
+etch done x=2.85 y=10
+implant boron dose=5e12 energy=130 tilt=0 rotation=0 crystal
+strip photoresist
+structure outf=09b.ChannelStopImplant.str
+
+# Screen oxide
+diffus time=10 temp=900 dryo2
+structure outf=10.ScreenOxide10Minutes.str
+
+# PMOS Vth adjust, target 1.70e17 cm-3
+deposit photoresist thick=1.0 divisions=3
+etch photoresist left p1.x=2.75
+implant phosphor dose=1.6e12 energy=50 tilt=7 rotation=30 crystal
+strip photoresist
+structure outf=11.PMOSVthImplant.str
+
+# NMOS Vth adjust, target 1.62e17 cm-3
+deposit photoresist thick=1.0 divisions=3
+etch photoresist right p1.x=2.75
+implant boron dose=2.0e12 energy=15 tilt=7 rotation=30 crystal
+strip photoresist
+structure outf=12.NMOSVthImplant.str
+
+# Screen oxide strip
+etch oxide dry thick=0.02
+structure outf=13.ScreenOxideStrip.str
+
+# Gate oxide, target 13.9 nm
+diffus time=36 temp=900 dryo2
+structure outf=14.GateOxide36Minutes.str
+
+extract name="tox_pmos" thickness material="SiO~2" mat.occno=1 x.val=1.35
+
+extract name="tox_nmos" thickness material="SiO~2" mat.occno=1 x.val=4.15
+
+# p+ poly deposition
+deposit polysilicon thick=0.35 divisions=10 c.boron=1e20
+etch polysilicon right p1.x=2.75
+structure outf=15.PPolyDeposition.str
+
+# n+ poly deposition
+deposit polysilicon thick=0.35 divisions=10 c.phos=1e20
+etch polysilicon start x=-1.0 y=-20
+etch cont x=2.75 y=-20
+etch cont x=2.75 y=-0.32
+etch done x=-1.0 y=-0.32
+structure outf=16.NPolyDeposition.str
+
+# Gate patterning, target Lg = 0.50 um
+etch polysilicon left p1.x=1.10
+etch polysilicon start x=1.60 y=-20
+etch cont x=3.90 y=-20
+etch cont x=3.90 y=10
+etch done x=1.60 y=10
+etch polysilicon right p1.x=4.40
+structure outf=17.GatePatterning.str
+
+# PMOS p-LDD, target 0.10 um
+deposit photoresist thick=1.0 divisions=3
+etch photoresist left p1.x=2.75
+implant bf2 dose=1.2e13 energy=25 tilt=0 rotation=0 crystal
+strip photoresist
+structure outf=18.PLDDImplant.str
+
+# NMOS n-LDD, target 0.08 um
+deposit photoresist thick=1.0 divisions=3
+etch photoresist right p1.x=2.75
+implant phosphor dose=1.2e13 energy=15 tilt=7 rotation=90 crystal
+strip photoresist
+structure outf=19.NLDDImplant.str
+
+extract name="xj_pldd_implanted" xj material="Silicon" mat.occno=1 x.val=1.05 junc.occno=1
+
+extract name="xj_nldd_implanted" xj material="Silicon" mat.occno=1 x.val=4.45 junc.occno=1
+# Spacer deposition
+deposit oxide thick=0.12 divisions=8
+structure outf=20.SpacerDeposition.str
+
+# Spacer etchback, target 0.12 um
+etch oxide dry thick=0.12
+structure outf=21.SpacerEtchback.str
+
+# p+ source/drain, target 0.25 um, 1e20 cm-3
+deposit photoresist thick=1.0 divisions=3
+etch photoresist left p1.x=2.75
+implant bf2 dose=1.5e15 energy=55 tilt=7 rotation=30 crystal
+strip photoresist
+structure outf=22.PSourceDrainImplant.str
+
+# n+ source/drain, target 0.20 um, 1e20 cm-3
+deposit photoresist thick=1.0 divisions=3
+etch photoresist right p1.x=2.75
+implant arsenic dose=3.5e14 energy=40 tilt=7 rotation=30 crystal
+strip photoresist
+structure outf=23.NSourceDrainImplant.str
+
+# RTA activation
+method full.cpl
+diffus time=20 seconds temp=1000 nitro
+structure outf=24.RTA20Seconds.str
+
+extract name="vtn_1d" 1dvt ntype vb=0.0 qss=1e10 x.val=4.15
+
+extract name="vtp_1d" 1dvt ptype vb=0.0 qss=1e10 workfunc=5.25 x.val=1.35
+
+# ILD deposition, target 400 nm
+deposit oxide thick=0.40 divisions=10
+structure outf=25.ILDDeposition.str
+
+# PMOS source contact
+etch oxide start x=0.72 y=-20
+etch cont x=0.92 y=-20
+etch cont x=0.92 y=0.50
+etch done x=0.72 y=0.50
+
+# PMOS gate contact
+etch oxide start x=1.25 y=-20
+etch cont x=1.45 y=-20
+etch cont x=1.45 y=-0.15
+etch done x=1.25 y=-0.15
+
+# PMOS drain contact
+etch oxide start x=1.78 y=-20
+etch cont x=1.98 y=-20
+etch cont x=1.98 y=0.50
+etch done x=1.78 y=0.50
+
+# NMOS drain contact
+etch oxide start x=3.52 y=-20
+etch cont x=3.72 y=-20
+etch cont x=3.72 y=0.50
+etch done x=3.52 y=0.50
+
+# NMOS gate contact
+etch oxide start x=4.05 y=-20
+etch cont x=4.25 y=-20
+etch cont x=4.25 y=-0.15
+etch done x=4.05 y=-0.15
+
+# NMOS source contact
+etch oxide start x=4.58 y=-20
+etch cont x=4.78 y=-20
+etch cont x=4.78 y=0.50
+etch done x=4.58 y=0.50
+
+structure outf=26.ContactOpening.str
+
+# Aluminum deposition, target 500 nm
+deposit aluminum thick=0.50 divisions=10
+structure outf=27.AluminumDeposition.str
+
+# Aluminum patterning
+etch aluminum left p1.x=0.45
+etch aluminum start x=0.98 y=-20
+etch cont x=1.15 y=-20
+etch cont x=1.15 y=10
+etch done x=0.98 y=10
+etch aluminum start x=1.55 y=-20
+etch cont x=1.72 y=-20
+etch cont x=1.72 y=10
+etch done x=1.55 y=10
+etch aluminum start x=3.78 y=-20
+etch cont x=3.95 y=-20
+etch cont x=3.95 y=10
+etch done x=3.78 y=10
+etch aluminum start x=4.35 y=-20
+etch cont x=4.52 y=-20
+etch cont x=4.52 y=10
+etch done x=4.35 y=10
+etch aluminum right p1.x=5.05
+structure outf=28.AluminumPatterning.str
+
+# Electrodes
+electrode name=vdd  x=0.76
+electrode name=vin  x=1.35
+electrode name=vout x=2.75
+electrode name=vin  x=4.15
+electrode name=gnd  x=4.74
+electrode name=substrate backside
+structure outf=29.FinalCMOS.str
+
+# Effective channel length, target 0.40 um
+extract name="Xp_left"  xj material="Silicon" mat.occno=1 y.val=0.025 junc.occno=1
+
+extract name="Xp_right" xj material="Silicon" mat.occno=1 y.val=0.025 junc.occno=2
+
+extract name="leff_pmos" $"Xp_right"-$"Xp_left"
+
+extract name="Xn_left"  xj material="Silicon" mat.occno=2 y.val=0.025 junc.occno=1
+
+extract name="Xn_right" xj material="Silicon" mat.occno=2 y.val=0.025 junc.occno=2
+
+extract name="leff_nmos" $"Xn_right"-$"Xn_left"
+
+# Effective channel length check
+extract name="Rp_left" x.val from curve(depth, (impurity="Boron" material="Silicon" mat.occno=1 y.val=0.025)/(impurity="Phosphorus" material="Silicon" mat.occno=1 y.val=0.025)) where y.val=1.0 and val.occno=1
+
+extract name="Rp_right" x.val from curve(depth, (impurity="Boron" material="Silicon" mat.occno=1 y.val=0.025)/(impurity="Phosphorus" material="Silicon" mat.occno=1 y.val=0.025)) where y.val=1.0 and val.occno=2
+
+extract name="leff_pmos_check" $"Rp_right"-$"Rp_left"
+
+extract name="Rn_left" x.val from curve(depth, (impurity="Phosphorus" material="Silicon" mat.occno=2 y.val=0.025)/(impurity="Boron" material="Silicon" mat.occno=2 y.val=0.025)) where y.val=1.0 and val.occno=1
+
+extract name="Rn_right" x.val from curve(depth, (impurity="Phosphorus" material="Silicon" mat.occno=2 y.val=0.025)/(impurity="Boron" material="Silicon" mat.occno=2 y.val=0.025)) where y.val=1.0 and val.occno=2
+
+extract name="leff_nmos_check" $"Rn_right"-$"Rn_left"
+
+# Junction depths
+extract name="xj_psd"   xj material="Silicon" mat.occno=1 x.val=0.80 junc.occno=1
+
+extract name="xj_nsd"   xj material="Silicon" mat.occno=1 x.val=4.70 junc.occno=1
+
+extract name="xj_pldd"  xj material="Silicon" mat.occno=1 x.val=1.05 junc.occno=1
+
+extract name="xj_nldd"  xj material="Silicon" mat.occno=1 x.val=4.45 junc.occno=1
+
+extract name="xj_nwell" xj material="Silicon" mat.occno=1 x.val=0.80 junc.occno=2
+
+extract name="xj_pwell" x.val from curve(depth, impurity="Boron" material="Silicon" mat.occno=1 x.val=4.15) where y.val=3e15
+
+# Channel doping
+extract name="pch_surf" surf.conc impurity="Net Doping" material="Silicon" mat.occno=1 x.val=1.35
+
+extract name="nch_surf" surf.conc impurity="Net Doping" material="Silicon" mat.occno=1 x.val=4.15
+
+extract name="pch_peak" max.conc impurity="Phosphorus" material="Silicon" mat.occno=1 x.val=1.35
+
+extract name="nch_peak" 2d.max.conc impurity="Boron" material="Silicon" x.min=4.1 x.max=4.2 y.min=0.0 y.max=1.0
+
+extract name="field_boron" surf.conc impurity="Boron" material="Silicon" mat.occno=1 x.val=3.05
+
+extract name="field_phosphorus" surf.conc impurity="Phosphorus" material="Silicon" mat.occno=1 x.val=3.05
+
+# Source/drain doping
+extract name="psd_surf" surf.conc impurity="Boron" material="Silicon" mat.occno=1 x.val=0.80
+
+extract name="nsd_surf" surf.conc impurity="Net Doping" material="Silicon" mat.occno=1 x.val=4.70
+
+extract name="psd_peak" max.conc impurity="Boron" material="Silicon" mat.occno=1 x.val=0.80
+
+extract name="nsd_peak" max.conc impurity="Arsenic" material="Silicon" mat.occno=1 x.val=4.70
+
+# Sheet resistance
+extract name="rs_psd" p.sheet.res material="Silicon" mat.occno=1 x.val=0.80 region.occno=1
+
+extract name="rs_nsd" n.sheet.res material="Silicon" mat.occno=1 x.val=4.70 region.occno=1
+
+extract name="rs_pch_body" n.sheet.res material="Silicon" mat.occno=1 x.val=1.35 region.occno=1
+
+extract name="rs_nch_body" p.sheet.res material="Silicon" mat.occno=1 x.val=4.15 region.occno=1
+
+extract start material="Polysilicon" mat.occno=1 bias=-3.3 x.val=1.35
+extract done name="rs_pch" p.sheet.res material="Silicon" mat.occno=1 x.val=1.35 region.occno=1
+
+extract start material="Polysilicon" mat.occno=1 bias=3.3 x.val=4.15
+extract done name="rs_nch" n.sheet.res material="Silicon" mat.occno=1 x.val=4.15 region.occno=1
+
+# Final structure
+tonyplot 29.FinalCMOS.str
+
+# Atlas: NMOS and PMOS threshold voltage
+# Atlas: NMOS and PMOS threshold voltage
+go atlas
+mesh infile=29.FinalCMOS.str
+electrode name=nwell x.min=0.0 x.max=0.0 y.min=0.6 y.max=1.4
+contact name=nwell common=vdd
+interface qf=1e10
+models cvt srh numcarr=2 temperature=300 print
+method newton trap maxtrap=10
+
+# NMOS Id-Vg, target Vtn = +0.70 V
+solve init
+solve vstep=0.05 vfinal=0.1 name=vout
+log outf=nmos_idvg.log
+solve prev
+solve vstep=0.05 vfinal=3.3 name=vin
+log off
+
+extract init infile="nmos_idvg.log"
+
+extract name="vtn" (xintercept(maxslope(curve(abs(v."vin"),abs(i."gnd"))))-abs(ave(v."vout"))/2.0)
+
+extract name="ion_n" max(abs(i."gnd"))
+
+extract name="ioff_n" min(abs(i."gnd"))
+
+extract name="ss_n_mV_dec" 1000.0/slope(maxslope(curve(abs(v."vin"),log10(abs(i."gnd")))))
+
+# PMOS Id-Vg, target Vtp = -0.79 V
+solve init
+solve vstep=-0.05 vfinal=-0.1 name=vout
+log outf=pmos_idvg.log
+solve prev
+solve vstep=-0.05 vfinal=-3.3 name=vin
+log off
+
+extract init infile="pmos_idvg.log"
+
+extract name="vtp_abs" (xintercept(maxslope(curve(abs(v."vin"),abs(i."vdd"))))-abs(ave(v."vout"))/2.0)
+
+extract name="ion_p" max(abs(i."vdd"))
+
+extract name="ioff_p" min(abs(i."vdd"))
+
+extract name="ss_p_mV_dec" 1000.0/slope(maxslope(curve(abs(v."vin"),log10(abs(i."vdd")))))
+
+# Atlas: inverter transfer curve, VDD = 3.3 V
+go atlas
+mesh infile=29.FinalCMOS.str
+electrode name=nwell x.min=0.0 x.max=0.0 y.min=0.6 y.max=1.4
+contact name=nwell common=vdd
+contact name=vout current
+interface qf=1e10
+models cvt srh numcarr=2 temperature=300 print
+method newton trap maxtrap=10 clim.dd=1e8 dvmax=0.1
+
+# VDD ramp and Vin sweep
+solve init
+solve vstep=0.05 vfinal=0.5 name=vdd
+solve vstep=0.1 vfinal=3.3 name=vdd
+log outf=inverter_vtc.log
+solve prev
+solve vstep=0.05 vfinal=1.0 name=vin
+solve vstep=0.02 vfinal=2.2 name=vin
+solve vstep=0.05 vfinal=3.3 name=vin
+log off
+
+extract init infile="inverter_vtc.log"
+
+extract name="voh" max(v."vout")
+
+extract name="vol" min(v."vout")
+
+extract name="vin_switch" x.val from curve(v."vin",v."vout") where y.val=1.65
+
+extract name="max_gain" slope(minslope(curve(v."vin",v."vout")))
+
+extract name="i_short_peak" max(curve(v."vin",abs(i."gnd")))
+extract name="i_static" y.val from curve(v."vin",abs(i."gnd")) where x.val=3.25
+
+quit

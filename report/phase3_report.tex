@@ -1,0 +1,1910 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor,listings,caption,float,tabularx,array}
+\usepackage{xurl}
+\usepackage{fancyhdr,tikz,needspace,etoolbox}
+\pretocmd{\subsection}{\needspace{8\baselineskip}}{}{}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!70!black,linktoc=all]{hyperref}
+% ---------- Logos on every page ----------
+\setlength{\headheight}{42pt}\setlength{\headsep}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\includegraphics[height=1.3cm]{logo_zewail.png}}
+\chead{\small NANENG 301 --- Phase 3: Athena Process Simulation}
+\rhead{\includegraphics[height=1.3cm]{logo_cmos.png}}
+\cfoot{\thepage}
+\fancypagestyle{cover}{\fancyfoot{}}
+\fancypagestyle{plain}{}
+\lstset{basicstyle=\ttfamily\footnotesize,frame=single,rulecolor=\color{gray},breaklines=true,columns=fullflexible,keepspaces=true,commentstyle=\color{teal!70!black},morecomment=[l]{\#},aboveskip=6pt,belowskip=6pt}
+\newcommand{\cc}{\,cm$^{-3}$}
+\newcommand{\cs}{\,cm$^{-2}$}
+\newcommand{\um}{\,$\mu$m}
+\newcommand{\p}[1]{$\times10^{#1}$}
+\newcommand{\Leff}{$L_{\mathrm{eff}}$}
+% \fig{file}{caption}{label}{width}: shows the picture if the file exists, otherwise prints nothing
+\newcommand{\fig}[4]{\IfFileExists{#1.png}{\begin{figure}[H]\centering
+\includegraphics[width=#4\linewidth]{#1.png}
+\caption{#2}\label{#3}\end{figure}}{}}
+\begin{document}
+\begin{titlepage}\thispagestyle{cover}\centering
+\vspace*{1.2cm}
+{\large Zewail City of Science and Technology\par}\vspace{0.3cm}
+{\large NANENG 301 --- Fabrication Techniques, Fall 2026\par}\vspace{1.6cm}
+{\Huge\bfseries Phase 3\par}\vspace{0.4cm}
+{\LARGE\bfseries Silvaco Athena Process Simulation\par}\vspace{0.5cm}
+{\Large 0.5\um{} Twin-Well CMOS Inverter (Structure 1)\par}\vspace{1.6cm}
+{\large\bfseries Team members\par}\vspace{0.3cm}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|}\hline
+\textbf{Name} & \textbf{ID}\\\hline
+Nada Kotkat & 202401016\\\hline
+Roqaia Mohammed & 202400450\\\hline
+Hassan Emad & 202401299\\\hline
+Amira Ibrahim & 202401172\\\hline
+\end{tabular}\par\vspace{1.4cm}
+{\large\bfseries Supervised by\par}\vspace{0.3cm}
+{\large Dr. Yasmine Elogail\par}\vspace{0.15cm}{\large Eng. Amr Shalaby\par}\vfill
+{\large December 2026\par}
+\end{titlepage}
+\tableofcontents
+\clearpage
+
+%======================================================================
+\section*{The fabricated CMOS inverter}
+\addcontentsline{toc}{section}{The fabricated CMOS inverter}
+The fabricated device is a \textbf{twin-well CMOS inverter} at the 0.5\um{} node. It holds two transistors on one silicon die: a PMOS on the left, inside an n-well, and an NMOS on the right, inside a p-well. A thick field oxide separates them. When the input is low, the PMOS turns on and pulls the output up to $V_{DD}$. When the input is high, the NMOS turns on and pulls the output down to ground.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=2.75cm,y=1cm,font=\scriptsize]
+\fill[red!45!gray!55] (0,-3.6) rectangle (5.5,-2.8);
+\fill[red!12] (0,-2.8) rectangle (5.5,0);
+\fill[blue!18] (0,0) -- (2.75,0) -- (2.75,-1.5) .. controls (2.7,-2) .. (2.2,-2) -- (0,-2) -- cycle;
+\fill[red!28] (2.75,0) -- (5.5,0) -- (5.5,-2) -- (3.3,-2) .. controls (2.8,-2) .. (2.75,-1.5) -- cycle;
+\fill[red!70] (0.55,0) rectangle (0.98,-0.5) (1.72,0) rectangle (2.2,-0.5);
+\fill[red!50] (0.98,0) rectangle (1.13,-0.22) (1.57,0) rectangle (1.72,-0.22);
+\fill[blue!65] (3.3,0) rectangle (3.78,-0.42) (4.52,0) rectangle (4.95,-0.42);
+\fill[blue!42] (3.78,0) rectangle (3.94,-0.18) (4.36,0) rectangle (4.52,-0.18);
+\fill[orange!55] (2.85,-0.42) rectangle (3.2,-0.68);
+\fill[yellow!25,draw] (0,0.5) .. controls (0.35,0.5) .. (0.62,0) .. controls (0.4,-0.42) .. (0,-0.42) -- cycle;
+\fill[yellow!25,draw] (2.1,0) .. controls (2.35,0.5) .. (2.75,0.5) .. controls (3.15,0.5) .. (3.4,0) .. controls (3.15,-0.42) .. (2.75,-0.42) .. controls (2.35,-0.42) .. (2.1,0);
+\fill[yellow!25,draw] (5.5,0.5) .. controls (5.15,0.5) .. (4.88,0) .. controls (5.1,-0.42) .. (5.5,-0.42) -- cycle;
+\foreach \g in {1.10,3.90}{
+ \fill[yellow!80!orange] (\g,0) rectangle +(0.5,0.09);
+ \fill[black!75] (\g,0.09) rectangle +(0.5,0.6);
+ \fill[green!30!gray!45,draw] (\g,0) -- (\g-0.12,0) .. controls (\g-0.11,0.45) .. (\g,0.69) -- cycle;
+ \fill[green!30!gray!45,draw] (\g+0.5,0) -- (\g+0.62,0) .. controls (\g+0.61,0.45) .. (\g+0.5,0.69) -- cycle;}
+\fill[gray!45,draw] (0.72,0) rectangle (0.92,1.15) (1.25,0.69) rectangle (1.45,1.15) (4.05,0.69) rectangle (4.25,1.15) (4.58,0) rectangle (4.78,1.15);
+\fill[gray!45,draw] (1.78,0) -- (1.98,0) -- (1.98,0.85) -- (3.52,0.85) -- (3.52,0) -- (3.72,0) -- (3.72,1.15) -- (1.78,1.15) -- cycle;
+\node[above] at (0.82,1.15) {$V_{DD}$};\node[above] at (1.35,1.15) {$V_{in}$};\node[above] at (2.75,1.15) {$V_{out}$};\node[above] at (4.15,1.15) {$V_{in}$};\node[above] at (4.68,1.15) {GND};
+\node[white] at (1.35,0.4) {p$^+$ poly};\node[white] at (4.15,0.4) {n$^+$ poly};
+\node[white] at (0.79,-0.27) {p$^+$};\node[white] at (1.95,-0.27) {p$^+$};\node[white] at (3.55,-0.23) {n$^+$};\node[white] at (4.72,-0.23) {n$^+$};
+\node at (2.75,0.1) {SiO$_2$};\node at (1.35,-1.2) {n-well};\node at (4.15,-1.2) {p-well};\node at (2.75,-2.4) {p$^-$ epitaxial layer};\node at (2.75,-3.2) {p$^+$ substrate};
+\draw[->] (2.55,-1.05) node[below] {channel stop} -- (2.93,-0.6);
+\end{tikzpicture}
+\caption{Schematic of the fabricated inverter. The horizontal positions follow the simulated layout; the vertical scale is exaggerated and the dielectric layer is not drawn.}\label{fig:schem}\end{figure}
+
+\paragraph{Structure.} From bottom to top, the die has a p$^+$ substrate, a p$^-$ epitaxial layer, the two wells, the transistors, a dielectric layer and the aluminum contacts. Both transistors have lightly doped drain (LDD) extensions under oxide spacers. The PMOS has a p$^+$ polysilicon gate and the NMOS an n$^+$ polysilicon gate. Aluminum joins the two drains to form $V_{out}$, and the two gates share the input $V_{in}$.
+
+\paragraph{Dimensions.} The simulated die is 5.5\um{} wide and 8\um{} deep. Values marked ``extracted'' come from the final simulation; the others are set by the design.
+\begin{table}[H]\centering\caption{Main dimensions of the fabricated inverter}
+\begin{tabular}{lcc}\toprule
+Dimension & PMOS & NMOS\\\midrule
+Gate length, $L_g$ & 0.50\um & 0.50\um\\
+Effective channel length, \Leff{} (extracted) & 0.444\um & 0.429\um\\
+Gate oxide (extracted) & 13.4\,nm & 13.4\,nm\\
+Polysilicon thickness & about 0.32\um & 0.35\um\\
+Source/drain depth (extracted) & 0.236\um & 0.179\um\\
+LDD depth (extracted) & 0.113\um & 0.069\um\\
+Well depth (extracted) & 2.27\um & 2.06\um\\\midrule
+Spacer width & \multicolumn{2}{c}{0.12\um}\\
+Contact window width & \multicolumn{2}{c}{0.20\um}\\
+Field oxide thickness (extracted) & \multicolumn{2}{c}{0.50\um}\\
+Dielectric / aluminum thickness & \multicolumn{2}{c}{0.40 / 0.50\um}\\
+Epitaxial layer / substrate thickness & \multicolumn{2}{c}{6 / 2\um}\\\bottomrule
+\end{tabular}\end{table}
+
+\paragraph{Doping levels.} The doping covers five orders of magnitude, because each region has a different job.
+\begin{table}[H]\centering\small\caption{Doping of each region}
+\begin{tabularx}{\linewidth}{lllX}\toprule
+Region & Dopant & Doping (cm$^{-3}$) & Purpose\\\midrule
+p$^+$ substrate & Boron & 1\p{19} & Low-resistance path against latch-up\\
+p$^-$ epitaxial layer & Boron & 1\p{15} & Light background for the wells\\
+n-well surface & Phosphorus & 3.5\p{16} & Body of the PMOS\\
+p-well surface & Boron & 3.5\p{16} & Body of the NMOS\\
+PMOS channel surface & Phosphorus & 1.70\p{17} & Sets $V_{tp}$\\
+NMOS channel surface & Boron & 1.13\p{17} & Sets $V_{tn}$\\
+Channel stop & Boron & 1.0\p{17} & Keeps the p-well surface p-type under the oxide\\
+p$^+$ source/drain peak & Boron (BF$_2$) & 1.42\p{20} & Low-resistance PMOS contacts\\
+n$^+$ source/drain peak & Arsenic & 8.8\p{19} & Low-resistance NMOS contacts\\
+Polysilicon gates & Boron / phosphorus & 1\p{20} & Conducting gates, p$^+$ / n$^+$\\\bottomrule
+\end{tabularx}\end{table}
+The LDD extensions are designed for a peak of about 1\p{18}\cc, between the channel and the deep source/drain. Their final peak was not extracted.
+
+\paragraph{Performance.} With $V_{DD}=3.3$\,V, the inverter swings from 0 to 3.3\,V with a maximum gain of about 25. The threshold voltages are $+0.713$\,V (NMOS) and $-0.713$\,V (PMOS).
+\clearpage
+
+%======================================================================
+\section*{Choosing the design values: optimizer and analytical check}
+\addcontentsline{toc}{section}{Choosing the design values: optimizer and analytical check}
+
+\subsection*{Why we used an optimizer}
+\addcontentsline{toc}{subsection}{Why we used an optimizer}
+It was hard to choose the gate oxide thickness and the channel doping by hand, because both of them affect the threshold voltage at the same time. Our first draft used $t_{ox}=9$\,nm and a channel doping of 8\p{16}\cc. With the model described below, these values give only about $+0.22$\,V and $-0.26$\,V, far from the targets of $+0.70$\,V and $-0.80$\,V. Changing one value by hand and recalculating each time was slow and did not show whether a good combination existed. We therefore wrote a short Python program that tries many combinations and keeps the best one.
+
+\subsection*{How the code works}
+\addcontentsline{toc}{subsection}{How the code works}
+\begin{figure}[H]\centering\includegraphics[width=0.86\linewidth]{optimizer_code.png}
+\caption{Python optimizer used to choose the gate oxide thickness and channel doping.}\label{fig:optcode}\end{figure}
+\begin{enumerate}
+\item \textbf{\texttt{vth}} calculates the threshold voltage from the oxide thickness and the channel doping. It uses the long-channel equation with an n$^+$ poly gate on the NMOS, a p$^+$ poly gate on the PMOS and a fixed oxide charge of 5\p{10}\cs.
+\item \textbf{\texttt{cost}} gives each combination a score. The score grows as $V_{tn}$ and $V_{tp}$ move away from their targets, so a lower cost is better:
+\[
+\text{cost}=\left(\frac{V_{tn}-0.70}{0.05}\right)^2+\left(\frac{V_{tp}+0.80}{0.05}\right)^2+0.05\,(\text{drift}).
+\]
+The small drift term prefers values close to the first draft when two solutions are equally good.
+\item \textbf{\texttt{optimize}} runs 20\,000 iterations. Most trials are small random steps around the best point found so far, and the steps shrink with time. Every tenth trial is a random point in the full range, which helps the search avoid getting stuck.
+\end{enumerate}
+The doping was limited to 5\p{16}--1.7\p{17}\cc. The upper limit follows the published onsemi/MOSIS C5 0.5\um{} process, which reports 1.5--1.7\p{17}\cc. This keeps the result realistic for this technology.
+
+\subsection*{Findings}
+\addcontentsline{toc}{subsection}{Findings}
+\begin{figure}[H]\centering\includegraphics[width=0.86\linewidth]{optimizer_output.png}
+\caption{Optimizer output for the three oxide ranges.}\label{fig:optout}\end{figure}
+\begin{table}[H]\centering\small\caption{Best result of each optimizer run after 20\,000 iterations}
+\begin{tabular}{lcccccc}\toprule
+Run & $t_{ox}$ range (nm) & Best $t_{ox}$ (nm) & $N_{ch}$ NMOS / PMOS (cm$^{-3}$) & $V_{tn}$ (V) & $V_{tp}$ (V) & Cost\\\midrule
+A & 8.1--9.9 & 9.90 & 1.70\p{17} / 1.70\p{17} & 0.479 & $-0.525$ & 49.8\\
+B & 9.0--12.0 & 12.00 & 1.70\p{17} / 1.70\p{17} & 0.608 & $-0.664$ & 11.3\\
+\textbf{C} & 13.5--14.1 & \textbf{13.88} & \textbf{1.62\p{17} / 1.70\p{17}} & \textbf{0.700} & $\mathbf{-0.789}$ & \textbf{1.53}\\\bottomrule
+\end{tabular}\end{table}
+\begin{itemize}
+\item \textbf{Runs A and B fail.} In both runs, the oxide thickness and both dopings stop at their upper limits. The optimizer is asking for a thicker oxide or more doping than it is allowed to use, so no solution exists in these ranges.
+\item \textbf{Run C succeeds.} It reaches $V_{tn}=0.700$\,V and $V_{tp}=-0.789$\,V. The PMOS doping is still at its limit, so $-0.80$\,V cannot be reached exactly. For this reason we set the final PMOS target to $-0.79$\,V. Almost all of the remaining cost comes from the drift term, not from a threshold error.
+\item \textbf{Keeping 9\,nm would need too much doping.} The last lines of the output show that 3.43\p{17}\cc{} (NMOS) and 3.87\p{17}\cc{} (PMOS) would be needed, about twice the published level.
+\end{itemize}
+We therefore adopted run C, rounded to $t_{ox}=13.9$\,nm, $N_{ch}=1.62$\p{17}\cc{} for the NMOS and 1.70\p{17}\cc{} for the PMOS. This oxide range is published for 5\,V operation. We use it at 3.3\,V, which lowers the oxide field.
+
+\subsection*{Analytical calculations}
+\addcontentsline{toc}{subsection}{Analytical calculations}
+The adopted values were then checked by hand, using $kT/q=0.02585$\,V, $\varepsilon_s=1.036\times10^{-12}$\,F/cm, $\varepsilon_{ox}=3.453\times10^{-13}$\,F/cm, $n_i=1.45\times10^{10}$\cc{} and no oxide charge.
+
+\paragraph{Step 1: oxide capacitance and field.}
+\[
+C_{ox}=\frac{\varepsilon_{ox}}{t_{ox}}=\frac{3.453\times10^{-13}}{1.39\times10^{-6}}=2.484\times10^{-7}\ \mathrm{F/cm^2},\qquad
+E_{ox}=\frac{V_{DD}}{t_{ox}}=\frac{3.3}{1.39\times10^{-6}}=2.37\ \mathrm{MV/cm}
+\]
+The field is well below the breakdown field of SiO$_2$, about 10\,MV/cm.
+
+\paragraph{Step 2: effective channel length.} Assuming a lateral diffusion of $L_D=0.05$\um{} at each side:
+\[
+L_{\mathrm{eff}}=L_g-2L_D=0.50-2(0.05)=0.40\ \mu\mathrm{m}
+\]
+
+\paragraph{Step 3: threshold voltages.} The long-channel equation is
+\[
+V_T=\phi_{ms}\pm2|\phi_F|\pm\frac{|Q_B|}{C_{ox}},\qquad |\phi_F|=\frac{kT}{q}\ln\frac{N_{ch}}{n_i},\qquad |Q_B|=\sqrt{4\varepsilon_s q N_{ch}|\phi_F|}
+\]
+\begin{table}[H]\centering\caption{Threshold voltage calculation}
+\begin{tabular}{lcc}\toprule
+Quantity & NMOS & PMOS\\\midrule
+$N_{ch}$ (cm$^{-3}$) & 1.62\p{17} & 1.70\p{17}\\
+$|\phi_F|$ (V) & 0.420 & 0.421\\
+$\phi_{ms}$ (V) & $-0.980$ & $+0.981$\\
+$|Q_B|$ (C/cm$^2$) & 2.125\p{-7} & 2.180\p{-7}\\
+$|Q_B|/C_{ox}$ (V) & 0.855 & 0.878\\\bottomrule
+\end{tabular}\end{table}
+\begin{align*}
+V_{tn}&=-0.980+0.840+0.855=+0.715\ \mathrm{V}\\
+V_{tp}&=+0.981-0.842-0.878=-0.739\ \mathrm{V}
+\end{align*}
+
+\paragraph{Step 4: silicon consumed by the field oxide.}
+\[
+\Delta x_{Si}=0.44\,t_{FOX}=0.44\times500=220\ \mathrm{nm}
+\]
+
+\subsection*{Theoretical and analytical comparison}
+\addcontentsline{toc}{subsection}{Theoretical and analytical comparison}
+\begin{table}[H]\centering\small\caption{Theoretical targets compared with the analytical values}\label{tab:theory}
+\begin{tabularx}{\linewidth}{lccc>{\raggedright\arraybackslash}X}\toprule
+Parameter & Target & Analytical & Error & Basis\\\midrule
+$V_{tn}$ & $+0.70$\,V & $+0.715$\,V & 2.1\% & Calculated, no oxide charge\\
+$V_{tp}$ & $-0.79$\,V & $-0.739$\,V & 6.5\% & Calculated, no oxide charge\\
+\Leff & 0.40\um & 0.40\um & 0\% & Assumes $L_D=0.05$\um{} per side\\\midrule
+$L_g$ & 0.50\um & 0.50\um & -- & Design input (mask)\\
+$t_{ox}$ & 13.9\,nm & 13.9\,nm & -- & Design input (optimizer)\\
+$t_{FOX}$ & 500\,nm & 500\,nm & -- & Design input\\
+$N_{ch}$ NMOS / PMOS & 1.62 / 1.70\p{17}\cc & same & -- & Design input (optimizer)\\
+Well depth & 2.2\um & 2.2\um & -- & Design input\\
+$x_j$ n$^+$ / p$^+$ & 0.20 / 0.25\um & same & -- & Design input\\
+$x_j$ LDD, N / P & 0.08 / 0.10\um & same & -- & Design input\\
+$N_{sub}$ / $N_{epi}$ & 1\p{19} / 1\p{15}\cc & same & -- & Design input\\
+$N_{well}$ & 4\p{16}\cc & same & -- & Design input\\
+$N_{LDD}$ / $N_{SD}$ & 1\p{18} / 1\p{20}\cc & same & -- & Design input\\
+$V_{DD}$ & 3.3\,V & 3.3\,V & -- & Design input\\\bottomrule
+\end{tabularx}\end{table}
+Both threshold voltages are within 7\% of their targets. The design inputs have no error because they are chosen, not calculated; Athena tests them later.
+
+\textbf{Why do the optimizer and the hand calculation differ slightly?} They use the same equation with different assumptions. The optimizer uses $n_i=1.0\times10^{10}$\cc{} and an oxide charge of 5\p{10}\cs. The hand calculation uses $n_i=1.45\times10^{10}$\cc{} and no oxide charge. Adding an oxide charge of 5\p{10}\cs{} to the hand calculation shifts both thresholds by about $-0.03$\,V, which moves $V_{tp}$ to $-0.77$\,V, closer to its target.
+\clearpage
+
+%======================================================================
+\section{Simulation overview}
+This phase simulates the full fabrication flow of the Structure 1 twin-well CMOS inverter in Silvaco Athena. The finished structure is then tested electrically in Atlas. The aim is to check whether the process designed in Phase 2 gives the target structure, and to correct it where it does not.
+
+The PMOS is built in an n-well on the left and the NMOS in a p-well on the right. The die is simulated in full, from left to right. Mirroring was not used because a CMOS die is not symmetric.
+
+\begin{table}[H]\centering\caption{Layout of the simulated cross-section (total width 5.5\um)}
+\begin{tabular}{llll}\toprule
+Region & $x$ (\um) & Region & $x$ (\um)\\\midrule
+Left field oxide & 0--0.30 & NMOS active area & 3.10--5.20\\
+PMOS active area & 0.30--2.40 & NMOS gate & 3.90--4.40\\
+PMOS gate & 1.10--1.60 & Right field oxide & 5.20--5.50\\
+Central field oxide & 2.40--3.10 & Well boundary & 2.75\\\bottomrule
+\end{tabular}\end{table}
+These are mask positions. The bird's beak makes the final active areas narrower.
+
+%======================================================================
+\section{Mesh}
+Athena calculates the oxide growth, implants and diffusion only at the mesh points. A mesh that is too coarse gives wrong junction positions, and one that is too fine makes the simulation very slow. We therefore used a \textbf{graded mesh}: fine where the doping changes quickly and coarse where little happens.
+\begin{figure}[H]\centering\includegraphics[width=0.55\linewidth]{mesh_code.png}
+\caption{Mesh definition in Athena. \texttt{loc} is the position and \texttt{spac} is the spacing at that position, both in \um.}\label{fig:meshcode}\end{figure}
+
+\paragraph{Horizontal mesh ($x$).} Each \texttt{line x} is placed at an important point of the layout. Athena changes the spacing gradually between two lines.
+\begin{table}[H]\centering\small\caption{Reason for each horizontal mesh location}
+\begin{tabularx}{\linewidth}{lcX}\toprule
+Location $x$ (\um) & Spacing (\um) & Reason\\\midrule
+0.00 and 5.50 & 0.10 & Edges of the die, under the field oxide. No transistor is here, so the mesh is coarse.\\
+0.30 and 5.20 & 0.06 & Edges of the nitride mask, where the outer bird's beaks form.\\
+0.80 and 4.70 & 0.06 & PMOS and NMOS sources, where the source/drain depth is extracted.\\
+\textbf{1.10, 1.60, 3.90, 4.40} & \textbf{0.012} & \textbf{The four gate edges.} The LDD junctions that set \Leff{} are here.\\
+1.35 and 4.15 & 0.04 & Channel centers. The doping changes little along $x$ here.\\
+1.90 and 3.60 & 0.06 & PMOS and NMOS drains, close to the drain contacts.\\
+2.40 and 3.10 & 0.06 & Edges of the central field oxide.\\
+2.75 & 0.10 & Middle of the central field oxide and boundary between the wells.\\\bottomrule
+\end{tabularx}\end{table}
+The spacing is finest at the gate edges because the LDD regions reach only about 0.03--0.04\um{} under the gate. A spacing of 0.012\um{} places a few mesh points inside this distance, so \Leff{} can be measured. Using 0.012\um{} everywhere would need about 460 columns, compared with roughly 130 in the graded mesh.
+
+\paragraph{Vertical mesh ($y$).} In Athena, $y$ increases downward. The two \texttt{line y} statements define only the starting p$^+$ substrate, from $y=6$ to $y=8$\um{} (Figure~\ref{fig:sub}). The 6\um{} epitaxial layer then grows upward from $y=6$, so the final silicon surface is at $y=0$ and the total depth is 8\um.
+\begin{figure}[H]\centering\includegraphics[width=0.85\linewidth]{substrate.png}
+\caption{Starting p$^+$ substrate, from $y=6$ to 8\um{} (\texttt{01.Substrate.str}).}\label{fig:sub}\end{figure}
+\begin{itemize}
+\item \textbf{Why does the mesh end at $y=8$?} This gives enough depth for all the junctions. The deepest one, the n-well, is at 2.27\um. Boron also diffuses upward from the substrate during the well drive-in. With 8\um, the wells and this diffusion both fit inside the simulated region, so the bottom boundary does not affect the junction depths.
+\item \textbf{Why is the spacing coarse in the substrate?} It is 0.10\um{} at $y=6$, where the substrate meets the epitaxial layer and boron diffuses. It increases to 0.50\um{} at $y=8$, where the doping is uniform and there is no junction.
+\item \textbf{Where is the fine vertical mesh?} It is set in the epitaxy step with \texttt{divisions=85 dy=0.003 ydy=0.0}. The spacing is 0.003\um{} at the surface and grows with depth. This places more than ten mesh points inside the shallowest junction, the 0.069\um{} NMOS LDD, so the shallow junction depths can be extracted accurately.
+\end{itemize}
+\fig{mesh_start}{Starting mesh of the substrate, from $y=6$ to 8\um{} (\texttt{01.Substrate.str}).}{fig:meshstart}{0.85}
+Figure~\ref{fig:meshstart} shows the graded mesh. The four dense vertical bands are at $x=1.10$, 1.60, 3.90 and 4.40\um, which are the gate edges. The horizontal lines move apart with depth, because nothing important happens deep in the substrate.
+\fig{mesh}{Final mesh of the complete inverter (\texttt{29.FinalCMOS.str}).}{fig:mesh}{0.85}
+Figure~\ref{fig:mesh} shows the mesh after the last step. The mesh is dense at the silicon surface, where the shallow junctions and the channels are, and it becomes coarser with depth. The same four dense bands continue through the whole wafer. The mesh inside the thick field oxide is coarse, which is acceptable because no current flows there.
+
+%======================================================================
+\section{Process flow}
+Each step below gives the Athena command, the reason for it and the extracted result.
+
+\subsection{Substrate and epitaxial layer}
+\begin{figure}[H]\centering\includegraphics[width=0.9\linewidth]{epitaxy_code.png}
+\caption{Athena code for the p$^+$ substrate and the p$^-$ epitaxial layer.}\label{fig:epicode}\end{figure}
+
+\paragraph{Substrate.} The process starts with a $\langle100\rangle$ silicon wafer doped with boron at 1\p{19}\cc. This heavy doping gives a low-resistance path under the transistors, which helps suppress latch-up. The $\langle100\rangle$ orientation is the usual choice for MOS devices because it gives a good Si/SiO$_2$ interface.
+
+\paragraph{Epitaxial layer.} The transistors cannot be built directly in this wafer, because 1\p{19}\cc{} is far higher than the well doping. A lightly doped p$^-$ silicon layer (1\p{15}\cc) is therefore grown on top, and the wells are formed inside it.
+\begin{table}[H]\centering\small\caption{Parameters of the epitaxy step}
+\begin{tabularx}{\linewidth}{lX}\toprule
+Parameter & Meaning and reason\\\midrule
+\texttt{time=6}, \texttt{temp=1100} & Six minutes at 1100\,$^\circ$C, which means a growth rate of 1\um/min.\\
+\texttt{thickness=6} & Layer thickness in \um. It raises the surface from $y=6$ to $y=0$.\\
+\texttt{divisions=85} & Number of mesh layers inside the epitaxial layer.\\
+\texttt{dy=0.003}, \texttt{ydy=0.0} & Mesh spacing of 0.003\um{} at the top surface, where the transistors are built.\\
+\texttt{c.boron=1e15} & Light boron doping, 10\,000 times lower than the substrate.\\\bottomrule
+\end{tabularx}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.9\linewidth]{epitaxy.png}
+\caption{Net doping after the epitaxial growth (\texttt{02.Epitaxy6Minutes.str}). The color scale is logarithmic.}\label{fig:epi}\end{figure}
+
+\paragraph{Result.} Figure~\ref{fig:epi} shows the p$^+$ substrate in red, below $y=6$\um, and the p$^-$ layer in yellow, up to the surface at $y=0$. The boundary is not sharp: it is spread over about 0.35\um{} above $y=6$. This happens because the growth takes place at 1100\,$^\circ$C, so some boron already diffuses from the substrate into the new layer.
+
+\paragraph{Why 6\um?} The same upward diffusion becomes much stronger during the 390\,min well drive-in. A 1D diffusion estimate showed that with a 3\um{} layer, this boron would leave an n-well only about 0.6\um{} deep. With 6\um, the wells stay clear of the substrate.
+
+\subsection{Pad oxide and twin wells}
+\paragraph{Pad oxide.} The first step is a short dry oxidation:
+\begin{lstlisting}
+diffus time=25 temp=950 dryo2
+\end{lstlisting}
+This grows a thin oxide of about 17\,nm (from the silicon consumed) \textbf{before} the well implants. It has four functions:
+\begin{itemize}
+\item \textbf{Protection.} The oxide covers the silicon during the implant, so particles and metal contamination are stopped in the oxide instead of the wafer \cite{currie}. The top of the oxide takes the direct ion impact, and this oxide is removed later.
+\item \textbf{Less channeling.} The oxide is amorphous, so it slightly deflects the ions before they enter the crystal. They are then less likely to travel along the open channels of the lattice \cite{chan}.
+\item \textbf{Sealing.} During the drive-in, the oxide limits the loss of dopants from the surface \cite{currie}.
+\item \textbf{Stress relief.} It separates the silicon from the nitride used later in LOCOS.
+\end{itemize}
+The oxide does not prevent all damage: the ions still displace silicon atoms below it. This damage is repaired by the high temperature of the drive-in.
+
+\textbf{Why dry and not wet oxidation?}
+\begin{table}[H]\centering\small\caption{Dry and wet oxidation compared \cite{filipovic,utep}}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+ & Dry (O$_2$) & Wet (H$_2$O)\\\midrule
+Growth rate & Slow, up to about 150\,nm/h & Fast, up to about 600\,nm/h\\
+Quality & Denser, higher-quality film & Lower quality\\
+Typical use & Thin films, up to about 100\,nm & Thick films, such as field oxide\\\bottomrule
+\end{tabularx}\end{table}
+The pad oxide is only 17\,nm thick. In steam at 950\,$^\circ$C, this thickness would grow in roughly 3\,min by our Deal--Grove estimate, which is hard to control and repeat. Dry oxidation takes 25\,min, so the thickness is well controlled, and the film is denser. Wet oxidation is kept for the 500\,nm field oxide, where speed matters more.
+
+\paragraph{Well implants.} Each transistor needs a body of the opposite type to its source and drain. The PMOS therefore needs an n-well and the NMOS needs a p-well.
+\begin{figure}[H]\centering\includegraphics[width=0.88\linewidth]{well_implants_code.png}
+\caption{Athena code for the n-well and p-well implants.}\label{fig:wellcode}\end{figure}
+\textbf{Why phosphorus and boron?}
+\begin{table}[H]\centering\small\caption{Properties of the two well dopants}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+ & Phosphorus (n-well) & Boron (p-well)\\\midrule
+Doping type & Donor, n-type (group V) & Acceptor, p-type (group III)\\
+Diffusivity at 1100\,$^\circ$C & 1.42\p{-13}\,cm$^2$/s & 1.52\p{-13}\,cm$^2$/s\\
+Segregation coefficient $m$ \cite{hollauer} & About 10: piles up in the silicon & 0.1--0.3: moves into the oxide\\\bottomrule
+\end{tabularx}\end{table}
+\begin{itemize}
+\item \textbf{Type.} Phosphorus gives the n-type body for the PMOS, and boron gives the p-type body for the NMOS.
+\item \textbf{Diffusion.} Both diffuse fast enough to form a deep well, and their diffusivities differ by only about 7\%. One drive-in can therefore form both wells. Arsenic is n-type too, but it diffuses much more slowly, so it is better for the shallow n$^+$ source/drain.
+\item \textbf{Segregation.} The coefficient $m$ is the ratio of the dopant solubility in silicon to that in SiO$_2$. During oxidation, phosphorus ($m>1$) is rejected by the oxide and its surface concentration rises, while boron ($m<1$) enters the oxide and the silicon surface is depleted \cite{hollauer}. This helps the n-well but weakens the p-well surface. It later caused the leakage under the field oxide (Section~\ref{sec:leak}), which is why the channel-stop implant was needed.
+\end{itemize}
+\begin{figure}[H]\centering\includegraphics[width=0.8\linewidth]{src_segregation.png}
+\caption{Dopant redistribution at the Si/SiO$_2$ interface. (a) $m<1$, as for boron. (b) $m>1$, as for phosphorus. Reproduced from \cite{hollauer}.}\label{fig:seg}\end{figure}
+Figure~\ref{fig:seg} shows this effect. The vertical axis is the concentration divided by its original value, so 1 means no change. In (a), the concentration in the silicon falls near the oxide: this is what happens to the boron in our p-well. In (b), it rises near the oxide: this is what happens to the phosphorus in our n-well.
+
+The diffusivities were calculated from $D=D_0\exp(-E_a/kT)$, with $D_0=3.85$\,cm$^2$/s and $E_a=3.66$\,eV for phosphorus, and $D_0=0.76$\,cm$^2$/s and $E_a=3.46$\,eV for boron.
+
+\textbf{How the wells are formed.} Both wells follow the same four steps:
+\begin{enumerate}
+\item \textbf{Coat:} \texttt{deposit photoresist} covers the wafer with 1.5\um{} of resist, much thicker than the implant range, so it blocks the ions.
+\item \textbf{Open:} \texttt{etch photoresist} removes the resist on one side of $x=2.75$\um, the middle of the die. The left side is opened for the n-well and the right side for the p-well.
+\item \textbf{Implant:} phosphorus (n-type) on the left or boron (p-type) on the right.
+\item \textbf{Strip:} \texttt{strip photoresist} removes the remaining resist before the next step.
+\end{enumerate}
+\begin{table}[H]\centering\small\caption{Reasons for the well implant values}
+\begin{tabularx}{\linewidth}{lX}\toprule
+Value & Reason\\\midrule
+Dose 4\p{12}\cs & Gives the target surface doping of 4\p{16}\cc{} after the drive-in, as calculated below.\\
+100\,keV for P, 50\,keV for B & Phosphorus is heavier than boron, so it needs more energy to reach a similar depth.\\
+\texttt{tilt=7 rotation=30} & Turns the wafer away from the crystal channels, which reduces channeling.\\
+\texttt{crystal} & Uses the implant model for crystalline silicon.\\\bottomrule
+\end{tabularx}\end{table}
+The dose follows from the Gaussian drive-in equations, with $N_s=4\times10^{16}$\cc, $N_{epi}=10^{15}$\cc{} and $x_j=2.2$\um:
+\[
+Dt=\frac{x_j^2}{4\ln(N_s/N_{epi})}=3.3\times10^{-9}\ \mathrm{cm^2},\qquad
+Q=N_s\sqrt{\pi Dt}\approx4\times10^{12}\ \mathrm{cm^{-2}}
+\]
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{well_implants.png}
+\caption{Net doping after the n-well implant (left, \texttt{04.NWellImplant.str}) and after the p-well implant (right, \texttt{05.PWellImplant.str}). The two plots have different vertical scales.}\label{fig:wellimp}\end{figure}
+\textbf{What the plots show.} In the left plot, only the left half is doped, because the resist protected the right half. In the right plot, both halves are doped and they meet near $x=2.75$--2.9\um. The highest doping is below the surface, not at it: at about 0.12\um{} for phosphorus and 0.17\um{} for boron. This is expected, since implanted ions stop at a certain depth. At this stage the n-well is only about 0.5\um{} deep, so a drive-in is needed to reach 2.2\um.
+
+\paragraph{Well drive-in.}\mbox{}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{drivein_code.png}
+\caption{Athena code for the well drive-in and the well doping extractions.}\label{fig:drivecode}\end{figure}
+
+\textbf{Why is it needed?}
+\begin{itemize}
+\item \textbf{Depth.} The implant leaves the n-well only about 0.5\um{} deep. The well must be much deeper than the source/drain junctions (0.18--0.24\um), so that the depletion regions stay inside it.
+\item \textbf{Uniformity.} The implant peak lies below the surface. The drive-in spreads the dopants and gives a smooth profile that is highest near the surface.
+\item \textbf{Activation and repair.} The heat repairs the implant damage and moves the dopant atoms into lattice sites, where they become electrically active.
+\end{itemize}
+In short, \textbf{the implant sets the dose and the drive-in sets the depth}. It is done early because it is the hottest and longest step after the epitaxy. If it came later, it would destroy the shallow junctions.
+
+\textbf{Which parameters control it?} The junction depth of a Gaussian profile is
+\[
+x_j=2\sqrt{Dt\,\ln\frac{N_s}{N_{epi}}},\qquad D=D_0\exp\left(-\frac{E_a}{kT}\right)
+\]
+\begin{table}[H]\centering\small\caption{Effect of each parameter on the drive-in}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X}\toprule
+Parameter & Effect\\\midrule
+Temperature & The strongest effect, because $D$ depends on it exponentially. For the same n-well depth, 1050\,$^\circ$C would need about 1240\,min, 1100\,$^\circ$C about 385\,min and 1150\,$^\circ$C about 130\,min.\\
+Time & Weaker, because the diffusion length grows with $\sqrt{t}$. Doubling the depth needs about four times the time.\\
+Ambient & Nitrogen is inert, so no new oxide grows. Oxygen would consume silicon, move boron into the oxide and speed up diffusion.\\
+Surface cap & The pad oxide limits the loss of dopants from the surface.\\
+Dose & Sets the final surface doping for a given depth, since $N_s=Q/\sqrt{\pi Dt}$.\\\bottomrule
+\end{tabularx}\end{table}
+We chose 1100\,$^\circ$C as a compromise. A lower temperature would take many hours, and a higher one would push more boron up from the p$^+$ substrate. The calculated time of 385\,min was rounded to 390\,min.
+\fig{wells}{Net doping after the well drive-in (\texttt{06.WellDriveIn390Minutes.str}).}{fig:wells}{0.92}
+
+\textbf{What the plot shows.} The two wells now extend deep into the epitaxial layer and meet near the middle of the die. The thin green line on the left, at about $y=2.3$\um, is the n-well junction, where the net doping passes through zero. No such line appears on the right, because the p-well and the epitaxial layer are both p-type. Boron from the substrate has also moved up, from $y=6$ to about $y=3$\um. This confirms the need for the 6\um{} epitaxial layer.
+\begin{figure}[H]\centering\includegraphics[width=0.62\linewidth]{drivein_results.png}
+\caption{Extracted surface and peak doping of the wells (cm$^{-3}$).}\label{fig:driveres}\end{figure}
+
+\textbf{Result.}
+\begin{table}[H]\centering\small\caption{Well results after the drive-in}
+\begin{tabular}{lcccc}\toprule
+Well & Surface doping (cm$^{-3}$) & Peak doping (cm$^{-3}$) & Error from 4\p{16} & Final depth (\um)\\\midrule
+n-well & 3.47\p{16} & 3.47\p{16} & $-13.2$\% & 2.27\\
+p-well & 3.50\p{16} & 3.52\p{16} & $-12.6$\% & 2.06\\\bottomrule
+\end{tabular}\end{table}
+\begin{itemize}
+\item In the n-well, the peak equals the surface value, so the profile is now highest at the surface. In the p-well, the peak is slightly higher than the surface, which fits boron moving into the oxide.
+\item The surface doping is about 13\% below the target. The hand calculation assumes that the full dose stays in the silicon, while Athena includes the dopants lost to the oxide. The n-well is also slightly deeper than 2.2\um, which spreads the same dose further.
+\item The depths were extracted from the finished device, so they also include the later heating steps. The p-well has no p-n junction with the p$^-$ layer, so its depth is defined as the point where boron falls to 3\p{15}\cc.
+\item The boron peak was searched only in the top 2\um, because a full-depth search would find the p$^+$ substrate instead.
+\end{itemize}
+
+\subsection{LOCOS field oxide}
+LOCOS (local oxidation of silicon) grows a thick oxide only where it is needed. It has two parts: a nitride mask that protects the transistor areas, and a wet oxidation of the exposed areas. Figure~\ref{fig:locsteps} shows the general sequence.
+\begin{figure}[H]\centering\includegraphics[width=0.86\linewidth]{src_locos.png}
+\caption{General LOCOS sequence. Reproduced from \cite{filsteps}.}\label{fig:locsteps}\end{figure}
+Our process follows the same steps, with two differences. Our pad oxide is grown thermally, not deposited by CVD. In step 4, we etch only the nitride and leave the pad oxide in the openings, where it becomes part of the field oxide.
+
+\paragraph{Nitride mask.}\mbox{}
+\begin{figure}[H]\centering\includegraphics[width=0.8\linewidth]{nitride_code.png}
+\caption{Athena code for the nitride mask.}\label{fig:nitcode}\end{figure}
+
+\textbf{Why silicon nitride?} Oxygen and water vapor diffuse very slowly through nitride, so the silicon under it does not oxidize. Only a few tens of nanometers of the nitride itself are converted to oxide during a field oxidation \cite{moore}. Our 150\,nm layer is therefore thick enough to last through the step. Photoresist cannot be used as the mask here, because it would not survive a furnace at 1000\,$^\circ$C.
+
+\textbf{Why is the nitride etched in these places?} It is removed wherever a thick field oxide is needed and kept over the two transistors.
+\begin{table}[H]\centering\small\caption{Nitride openings and their purpose}
+\begin{tabularx}{\linewidth}{llX}\toprule
+Command & Opening (\um) & Purpose\\\midrule
+\texttt{etch nitride left p1.x=0.30} & 0--0.30 & Isolates the PMOS from the next device on the left.\\
+\texttt{start / cont / done} & 2.40--3.10 & Separates the PMOS and NMOS drains. It is centered near the well boundary at $x=2.75$.\\
+\texttt{etch nitride right p1.x=5.20} & 5.20--5.50 & Isolates the NMOS from the next device on the right.\\\bottomrule
+\end{tabularx}\end{table}
+The central opening is not at an edge, so it needs four corner points that draw a rectangle. The rectangle goes from $y=-20$ to $y=10$ to make sure that it covers the full nitride thickness. Only nitride is removed, because the command names that material.
+\begin{figure}[H]\centering\includegraphics[width=0.9\linewidth]{nitride.png}
+\caption{Nitride mask over the two active areas (\texttt{07.NitrideMask.str}).}\label{fig:nit}\end{figure}
+Figure~\ref{fig:nit} shows the two nitride blocks, from $x=0.30$ to 2.40\um{} (PMOS) and from 3.10 to 5.20\um{} (NMOS). Each is 2.10\um{} wide, so both transistors get the same area. The silicon thickness at $x=2.75$\um{} is extracted at this point (\texttt{tsi\_before}~=~79\,925\,\AA), to measure later how much silicon the oxidation consumes.
+
+\paragraph{Field oxidation.}\mbox{}
+\begin{figure}[H]\centering\includegraphics[width=0.85\linewidth]{locos_code.png}
+\caption{Athena code for the field oxidation and its extractions.}\label{fig:loccode}\end{figure}
+
+\textbf{Chemical reactions.} In the open areas, steam diffuses through the growing oxide and reacts with the \textbf{silicon} below it \cite{kth}:
+\[
+\mathrm{Si + 2H_2O \rightarrow SiO_2 + 2H_2}
+\]
+This reaction forms the thick field oxide. The nitride is not turned into the field oxide; it only blocks the reaction. Its surface does react slowly with steam, which leaves a very thin oxide on top of the nitride \cite{silnit}:
+\[
+\mathrm{Si_3N_4 + 6H_2O \rightarrow 3SiO_2 + 4NH_3}
+\]
+The ammonia released here can pass through the pad oxide and form small nitride spots on the silicon, known as the Kooi effect. A gate oxide grown over them would be thin and weak, so a sacrificial oxide is grown and removed first \cite{kooi}. Our screen oxide is grown and removed before the gate oxide, so it would also do this job in a real process.
+
+\textbf{Why wet oxidation?} Steam oxidation is about ten times faster than dry oxidation \cite{kth}, which suits a thick oxide. A 500\,nm field oxide grown in steam at about 1000\,$^\circ$C is also reported in the literature \cite{recipe}. Our first run used 90\,min and gave 5525\,\AA, so the time was reduced to 80\,min.
+\begin{figure}[H]\centering\includegraphics[width=0.9\linewidth]{locos.png}\\[4pt]
+\includegraphics[width=0.9\linewidth]{locos_zoom.png}
+\caption{Structure after LOCOS (\texttt{08.LOCOS80Minutes.str}). Top: full structure. Bottom: enlarged view of the central field oxide.}\label{fig:locos}\end{figure}
+\textbf{What the plot shows.} A thick oxide has grown in the three openings, partly above and partly below the original surface. Under the nitride, the surface stays almost flat. At the mask edges, steam enters sideways through the pad oxide, so the oxide becomes gradually thinner under the nitride and lifts its edges. This is the \textbf{bird's beak}. It reaches about 0.45--0.5\um{} under each edge, at the upper end of the typical 0.15--0.5\um{} \cite{fieldox}. It makes the usable active areas narrower and limits where the contacts can be placed.
+
+\textbf{How much silicon is consumed?} One mole of silicon gives one mole of SiO$_2$, so the ratio of the thicknesses equals the ratio of the molar volumes:
+\[
+\frac{x_{Si}}{x_{SiO_2}}=\frac{M_{Si}/\rho_{Si}}{M_{SiO_2}/\rho_{SiO_2}}=\frac{28.09/2.33}{60.08/2.20}=\frac{12.05}{27.31}=0.44
+\]
+The same value follows from the atomic densities, $2.2\times10^{22}/5\times10^{22}=0.44$ \cite{ratio}. Its inverse shows that the oxide takes about 2.2 times the volume of the silicon it replaces \cite{plummer}.
+\begin{figure}[H]\centering\includegraphics[width=0.8\linewidth]{src_expansion.png}
+\caption{Volume expansion during the oxidation of silicon. Reproduced from \cite{holexp}.}\label{fig:exp}\end{figure}
+Figure~\ref{fig:exp} shows the same idea. For every 1.00 of silicon consumed below the old surface, the oxide also rises by 1.25 above it. The total oxide thickness is 2.25, so the consumed fraction is $1.00/2.25=0.44$.
+\begin{figure}[H]\centering\includegraphics[width=0.6\linewidth]{locos_results.png}
+\caption{Extracted silicon and oxide thicknesses (in \AA) and the consumption ratio.}\label{fig:locres}\end{figure}
+From the simulation:
+\[
+d_{\mathrm{Ratio}}=\frac{79\,925-77\,750}{5001}=\frac{2175}{5001}=0.435
+\]
+This is only 1.2\% below 0.44, so the simulation \textbf{confirms the theory}. The small difference has a simple cause. The measured 5001\,\AA{} includes the pad oxide (about 171\,\AA), but the silicon used by the pad oxide was already gone when \texttt{tsi\_before} was measured. Counting from the original 80\,000\,\AA{} surface gives $2250/5001=0.45$, which is the value some sources quote \cite{kth}. The field oxide thickness, 5001\,\AA, matches the 5000\,\AA{} target.
+
+\textbf{Stress in this step.} Two sources of stress act on the silicon here:
+\begin{itemize}
+\item \textbf{The nitride film.} Its high tensile stress can deform the silicon lattice and create dislocations, which cause leakage currents \cite{moore}.
+\item \textbf{The growing oxide.} The volume more than doubles, which builds up stress, mainly at the interface under the nitride edge \cite{volume}.
+\end{itemize}
+The pad oxide between the nitride and the silicon lowers the stress in two ways:
+\begin{itemize}
+\item \textbf{Cushion.} It reduces the force passed from the nitride to the silicon \cite{sealed}. This is its main role.
+\item \textbf{Opposite stress.} Silicon oxide films are typically compressive while nitride films are tensile, so the two stresses act against each other, although they do not cancel completely \cite{opnp}. In our structure this effect is small, because the pad oxide (17\,nm) is about nine times thinner than the nitride (150\,nm).
+\end{itemize}
+The thicknesses are therefore a compromise. A thicker nitride is stiffer and gives a smaller bird's beak, but it adds stress and defects. A thicker pad oxide relieves more stress, but it lets more steam in and makes the bird's beak longer \cite{double}. Our pad oxide is within the usual range of about 10--50\,nm \cite{sealed}.
+
+\paragraph{Nitride and pad oxide strip.}\mbox{}
+\begin{figure}[H]\centering\includegraphics[width=0.52\linewidth]{strip_code.png}
+\caption{Athena code for removing the nitride mask and the pad oxide.}\label{fig:stripcode}\end{figure}
+
+\textbf{Why was the nitride needed first?} If the wafer were oxidized without a nitride mask, the thick oxide would grow over the whole surface, including the transistor areas. This would cause three problems there:
+\begin{itemize}
+\item \textbf{Loss of silicon.} About 0.22\um{} of silicon would be consumed, together with the most highly doped part of the wells.
+\item \textbf{Loss of boron in the p-well.} Boron has $m<1$, so it moves \textbf{into the oxide} and the silicon surface becomes depleted \cite{hollauer}.
+\item \textbf{Pile-up of phosphorus in the n-well.} Phosphorus has $m>1$, so it is rejected by the oxide and \textbf{stays in the silicon}, where its surface concentration rises \cite{hollauer}.
+\end{itemize}
+The surface doping of both wells would then differ from the calculated values, and so would the threshold voltages. The nitride keeps the thick oxidation, and most of this dopant redistribution, away from the transistors. It does not prevent it under the field oxide itself, where boron is still lost. This is the cause of the leakage discussed in Section~\ref{sec:leak} and the reason for the channel-stop implant in the next step.
+
+\textbf{Why is all the nitride removed afterwards?} The mask has done its job, and leaving it would block every step that follows:
+\begin{itemize}
+\item The gate oxide must grow directly on clean silicon, and nitride stops oxidation.
+\item The nitride would stop part of the threshold, LDD and source/drain implants.
+\item Nitride is an insulator, so the metal contacts could not reach the silicon.
+\item Its tensile stress would remain on the active areas.
+\end{itemize}
+
+\textbf{Why is the pad oxide removed too?} It has been through the well implants and the field oxidation, so it may contain damage and contamination, and the Kooi nitride spots form beneath it. A clean silicon surface is needed before the screen and gate oxides are grown.
+
+\textbf{How is it done?} Athena removes the nitride with one command. The second command etches 30\,nm of oxide straight down. The pad oxide is only 17\,nm thick, so this removes it completely with a safety margin. The same etch also thins the field oxide by 30\,nm, from about 500 to 470\,nm, which is still thick enough for isolation.
+
+In a real cleanroom, the order is similar. In the Berkeley CMOS baseline process, a short HF dip first removes the thin oxide on top of the nitride. Hot phosphoric acid at 160\,$^\circ$C then removes the nitride, and a second HF dip removes the pad oxide \cite{berkeley}. Phosphoric acid is used because it etches nitride much faster than oxide, so it stops on the pad oxide and does not reach the silicon \cite{strip}.
+\begin{figure}[H]\centering\includegraphics[width=0.9\linewidth]{nitride_strip.png}
+\caption{Structure after removing the nitride and pad oxide (\texttt{09.NitrideStrip.str}).}\label{fig:strip}\end{figure}
+\textbf{What the plot shows.} Only silicon and SiO$_2$ remain. The two active areas have a bare, almost flat silicon surface, and the field oxide is left at the two edges and in the center. The tapered ends of the field oxide are the bird's beaks. The wafer is now ready for the channel-stop implant.
+
+\subsection{Channel-stop implant}\label{sec:chstop}
+\textbf{Why was this step added?} It was \textbf{not in the Phase 2 plan}. During LOCOS, the silicon under the field oxide loses boron and accumulates phosphorus. This is a known problem in LOCOS processes \cite{triple}. In our first structure, it turned the p-well surface n-type and created a path between the n-well ($V_{DD}$) and the NMOS drain ($V_{out}$) (Section~\ref{sec:leak}). Extra boron under the oxide brings the surface back to p-type.
+\begin{figure}[H]\centering\includegraphics[width=0.75\linewidth]{chstop_code.png}
+\caption{Athena code for the channel-stop implant.}\label{fig:cscode}\end{figure}
+
+\textbf{Why after the oxidation and not before?} Boron implanted before LOCOS would be partly lost into the growing oxide. Implanting \textbf{through} the finished field oxide avoids this loss, and it is an established method for CMOS isolation \cite{through}. The resist window from $x=2.85$ to 3.25\um{} covers only the p-well side of the central oxide, so the n-well and the transistors do not receive this boron.
+
+\paragraph{The channeling problem.} Silicon is a crystal, so along certain directions there are open channels between the rows of atoms. An ion that enters a channel meets fewer nuclei, loses energy slowly and travels much deeper than expected. The result is a long tail in the doping profile, a deeper junction and a profile that no longer matches the Gaussian used in hand calculations. It is strongest for light ions such as boron and phosphorus, and for a tilt close to zero \cite{athena}.
+
+\paragraph{Methods to reduce channeling.} The common methods, and where each one appears in our process, are listed below.
+\begin{table}[H]\centering\small\caption{Methods against channeling and where we used them}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+Method & How it works & In our process\\\midrule
+Tilt the wafer & The beam no longer enters along the vertical channels \cite{tilt} & 7$^\circ$ for the wells, $V_t$, NMOS LDD and source/drain\\
+Rotate the wafer & The ion depth depends on the twist angle as well as the tilt \cite{twist} & 30$^\circ$ for most implants\\
+Oxide on the surface & The amorphous oxide scatters the ions before they reach the crystal \cite{scatter} & Pad, screen and gate oxides; field oxide in this step\\
+Pre-amorphization & Destroys the surface crystal order first, so channeling becomes negligible \cite{athena} & Not used\\
+Heavier ions & Channeling matters most for light ions \cite{athena} & BF$_2$ instead of B for the p$^+$ regions\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Tilt} is the angle between the beam and the normal to the wafer surface \cite{tilt}. \textbf{Rotation} (or twist) is the direction of this tilt around the normal. Both are needed, because some combinations of tilt and twist line the beam up with another channel \cite{twist}.
+\fig{src_tilt}{Definition of the tilt and twist angles. Reproduced from \cite{tilt}.}{fig:tilt}{0.45}
+A tilt of 7$^\circ$ with a rotation of 30$^\circ$ is the setting used in the Athena manual example \cite{athena}. It reduces channeling but does not remove it: a study of boron ranges in silicon found a 9$^\circ$ tilt with a 7$^\circ$ rotation to be better, and noted that smaller angles still show channeling at low energy \cite{range}.
+
+Tilt also has a cost, called \textbf{shadowing}. A tilted beam is blocked by the edge of a tall mask, on a length of
+\[
+s=h\,\tan(7^\circ)
+\]
+\textbf{Why do we use \texttt{tilt=0 rotation=0} here?} There are two reasons:
+\begin{itemize}
+\item \textbf{Shadowing.} With $h=1.5$\um{} of resist, $s=0.18$\um{} (0.16\um{} across the window at 30$^\circ$ rotation). This is about 40\% of our 0.40\um{} window, so one side would receive no boron.
+\item \textbf{The field oxide already prevents most of the channeling.} The ions cross amorphous SiO$_2$ before they reach the silicon: about 470\,nm at full thickness, and less toward the right edge of the window, where the oxide becomes thinner. In a simulation study of boron implants at 30 and 90\,keV, a 30\,nm scattering layer was already enough to make the profile independent of the tilt \cite{scatter}. Our energy is higher (130\,keV), but our oxide is several times thicker than 30\,nm across the whole window.
+\end{itemize}
+
+\paragraph{Why \texttt{crystal} and not \texttt{amorph}?} In Athena, these words select the \textbf{model} used to calculate the profile. They do not change the wafer.
+\begin{table}[H]\centering\small\caption{The two silicon models in Athena \cite{athena}}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+ & \texttt{amorph} & \texttt{crystal} (default)\\\midrule
+Range data & From pre-amorphized silicon & From single-crystal silicon\\
+Channeling & Not included & Included\\
+Recommended when & Most of the profile is inside oxide, poly or pre-amorphized silicon & Light ions, tilt near zero, or an implant through a thin amorphous layer into crystalline silicon\\\bottomrule
+\end{tabularx}\end{table}
+\fig{manual_crystal}{Athena implant model reference, Table 2-2, page 2-35 of the user's manual. Reproduced from \cite{athena}.}{fig:mancry}{0.85}
+We use \texttt{crystal} for these reasons:
+\begin{itemize}
+\item \textbf{It describes our wafer.} The wafer is single-crystal $\langle100\rangle$ silicon and was not amorphized before the implants. \texttt{amorph} would describe a different wafer.
+\item \textbf{It matches our implants.} Boron and phosphorus are light ions, and most of them enter the crystal through a thin oxide. This is the case for which the manual recommends \texttt{crystal}. The channel stop is different, because its oxide is thick. We still use \texttt{crystal} there, because its tilt is zero and the boron that matters stops in crystalline silicon.
+\item \textbf{It is the safer choice.} \texttt{amorph} leaves out channeling completely, so the predicted junctions could be shallower than in a real wafer.
+\end{itemize}
+Using \texttt{amorph} does not prevent channeling in the process. It only removes it from the calculation. In the fabrication itself, channeling is reduced by the tilt, the rotation and the oxide layers.
+
+\paragraph{Which implant model calculates the profile?} \texttt{crystal} selects the type of silicon. Athena also needs a model for the shape of the profile, and it offers three (Figure~\ref{fig:manmod}).
+\begin{figure}[H]\centering\includegraphics[width=0.85\linewidth]{manual_models.png}
+\caption{Implant models in Athena and when each one is recommended (Table 2-2). Reproduced from \cite{athena}.}\label{fig:manmod}\end{figure}
+\begin{itemize}
+\item \textbf{SIMS-verified dual Pearson (SVDP), the default.} It uses tables checked against measured profiles. One Pearson function describes the main peak and a second one describes the channeling tail \cite{athena}.
+\item \textbf{Single Pearson.} One analytical curve, used for the cases that SVDP does not cover.
+\item \textbf{Monte Carlo (BCA).} It follows many individual ions and their collisions, so it calculates scattering and channeling directly instead of reading them from a table. It is recommended for multi-layer structures, trenches, and very high or very low energy.
+\end{itemize}
+Our code does not name a model, so Athena starts from the default. However, SVDP is only valid inside a given range. For boron this is 1--100\,keV and $10^{13}$ to $8\times10^{15}$\cs{} (Table 3-7 of \cite{athena}). Outside the range, Athena uses its standard tables instead.
+\begin{itemize}
+\item \textbf{Inside the energy and dose range:} the LDD and source/drain implants.
+\item \textbf{Outside the range:} the well and threshold implants, which have doses below $10^{13}$\cs, and the channel stop, because of both its dose (5\p{12}\cs) and its energy (130\,keV).
+\end{itemize}
+\textbf{Limitation.} The channel stop also passes through a thick oxide into silicon, which is a multi-layer case. Monte Carlo would therefore be the more accurate model for this step, at the cost of a longer run. We used the faster table-based calculation, so the exact depth of this boron is an estimate.
+
+\paragraph{Why \texttt{strip} and not \texttt{etch all}?} After the implant, the remaining resist must be removed. In Athena, the command \texttt{etch photoresist all} would give the same final structure. We prefer to use \texttt{strip} for two reasons:
+\begin{itemize}
+\item It is the command made for this purpose. The manual defines \texttt{STRIP} as removing all photoresist and barrier materials, or only the material that is named \cite{athena}. Naming \texttt{photoresist} makes sure that nothing else is touched.
+\item It matches the real process. In the cleanroom, resist is stripped in an oxygen-based plasma \cite{ash} or a liquid stripper \cite{wetstrip}, not with an oxide or silicon etch. An etch normally means that part of the device structure is removed.
+\end{itemize}
+The resist must be gone before the next furnace step, because it is an organic material and would burn and contaminate the wafer.
+\fig{manual_strip}{Description of the \texttt{STRIP} statement, section 6.62, page 6-106 of the user's manual. Reproduced from \cite{athena}.}{fig:manstrip}{0.85}
+
+\paragraph{Result.} Figure~\ref{fig:cs} shows the structure directly after this implant.
+\begin{figure}[!htb]\centering\includegraphics[width=0.95\linewidth]{chstop.png}\\[4pt]
+\includegraphics[width=0.95\linewidth]{chstop_zoom.png}
+\caption{Net doping after the channel-stop implant (\texttt{09b.ChannelStopImplant.str}). Top: full width. Bottom: enlarged view of the central field oxide. Yellow is higher doping and blue is lower.}\label{fig:cs}\end{figure}
+\textbf{What the doping plot shows:}
+\begin{itemize}
+\item \textbf{The implanted boron.} The yellow area under the right half of the central oxide is the channel stop. It has not been annealed yet, so this is mainly the implanted shape, not diffusion. It starts at the oxide surface and becomes deeper toward the right, because the oxide is thinner there and the ions keep more energy. It extends beyond the window edge at $x=3.25$\um{} because the ions also scatter sideways.
+\item \textbf{Phosphorus pile-up.} Under the field oxide on the n-well side ($x<0.7$ and $x\approx2.1$--2.7\um), a thin yellow layer follows the oxide. Phosphorus was rejected by the growing oxide and accumulated there.
+\item \textbf{Boron loss.} Under the right field oxide, in the p-well, there is no such layer. The doping is slightly lower at the oxide, because boron moved into it.
+\item \textbf{The wells.} The dark blue line at about $y=2.3$\um{} is the n-well junction. It bends upward near $x=2.8$\um, where phosphorus and boron diffused sideways into each other during the drive-in and partly cancel.
+\item \textbf{The substrate.} The color bands below $y=3$\um{} show boron that diffused upward from the p$^+$ substrate during the long drive-in.
+\end{itemize}
+\textbf{Final values.} In the finished device, at $x=3.05$\um, boron is 9.97\p{16}\cc{} and phosphorus is 4.89\p{16}\cc. Boron is about twice as high, so the surface is p-type and the leakage path is closed.
+
+\subsection{Threshold-adjust implants}
+\paragraph{Screen oxide.} A thin oxide is grown on the bare silicon before the two threshold implants.
+\begin{figure}[H]\centering\includegraphics[width=0.72\linewidth]{screenox_code.png}
+\caption{Athena code for the screen oxide.}\label{fig:sccode}\end{figure}
+\textbf{Why is it important?} After the nitride strip, the active areas are bare silicon, and this surface will become the transistor channel. The screen oxide has two main jobs here:
+\begin{itemize}
+\item \textbf{Barrier.} It separates the silicon from the photoresist that is deposited for each implant \cite{sacox}.
+\item \textbf{Less implant damage.} The ions enter through the oxide, which reduces the damage they cause to the silicon surface \cite{sacox}.
+\end{itemize}
+It also scatters the ions, as explained in Section~\ref{sec:chstop}.
+
+\textbf{Why only 10 minutes at 900\,$^\circ$C?} The film must be thin, because the NMOS threshold implant uses only 15\,keV and most of its boron must pass through the oxide into the silicon. The short time and moderate temperature also limit the diffusion of the wells and the channel stop.
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{screenox.png}
+\caption{Structure after the screen oxidation (left, \texttt{10.ScreenOxide10Minutes.str}) and before it (right, \texttt{09b.ChannelStopImplant.str}).}\label{fig:sc}\end{figure}
+\textbf{What the plot shows:} on the right, the active areas have a single line, which is the bare silicon surface. On the left, there are two close lines, which are the top and bottom of the new oxide. The field oxide looks the same in both plots, because oxygen must first diffuse through the thick oxide, so almost no new oxide grows there in 10 minutes.
+
+\textbf{Is it kept?} No. The command \texttt{etch oxide dry thick=0.02} removes it after both threshold implants, so that the gate oxide grows on a clean silicon surface \cite{sacox}.
+
+\paragraph{Threshold implants.} The two implants are masked separately, one for each transistor.
+\begin{figure}[H]\centering\includegraphics[width=0.75\linewidth]{vth_code.png}
+\caption{Athena code for the two threshold-adjust implants.}\label{fig:vtcode}\end{figure}
+
+\textbf{What does the implant change physically?} The gate must first bend the bands in the silicon by $2|\phi_F|$. During this, it also has to balance the charge of the ionized dopants in the depletion region, $Q_B$. More dopants near the surface mean more charge to balance, so a larger gate voltage is needed. Boron therefore makes $V_{tn}$ more positive, and phosphorus makes $V_{tp}$ more negative \cite{vtdir}.
+
+\textbf{Why are the wells alone not enough?} The equation is the one used in Step 3 of the analytical calculations, with $t_{ox}=13.9$\,nm. Table~\ref{tab:vtneed} repeats it with the surface doping of the wells.
+\begin{table}[H]\centering\small\caption{Threshold voltage with and without the threshold implant (calculated)}\label{tab:vtneed}
+\begin{tabular}{lcccc}\toprule
+ & \multicolumn{2}{c}{NMOS} & \multicolumn{2}{c}{PMOS}\\
+Quantity & Well only & With implant & Well only & With implant\\\midrule
+Surface doping (cm$^{-3}$) & 3.50\p{16} & 1.62\p{17} & 3.47\p{16} & 1.70\p{17}\\
+$2|\phi_F|$ (V) & 0.760 & 0.839 & 0.759 & 0.842\\
+$|Q_B|/C_{ox}$ (V) & 0.378 & 0.855 & 0.377 & 0.878\\
+Depletion width $W_{max}$ (nm) & 168 & 82 & 168 & 80\\
+$V_T$ (V) & \textbf{+0.198} & \textbf{+0.715} & $\mathbf{-0.196}$ & $\mathbf{-0.739}$\\\bottomrule
+\end{tabular}\end{table}
+Without the implants, both transistors would turn on at about 0.2\,V, so they would leak when they should be off. The implants must add about 0.52\,V to the NMOS and 0.54\,V to the PMOS. Almost all of this comes from $Q_B$. The Fermi potential changes little, because it depends only on the logarithm of the doping.
+
+\textbf{How is the dose estimated?} If the implanted ions are treated as a thin sheet close to the surface, the shift is the added charge divided by the capacitance \cite{vtsheet}:
+\[
+\Delta V_T\approx\frac{q\,D}{C_{ox}}\qquad\Rightarrow\qquad D\approx\frac{C_{ox}\,\Delta V_T}{q}
+\]
+\begin{align*}
+D_{\mathrm{NMOS}}&\approx\frac{(2.484\times10^{-7})(0.516)}{1.602\times10^{-19}}=8.0\times10^{11}\ \mathrm{cm^{-2}}\\
+D_{\mathrm{PMOS}}&\approx\frac{(2.484\times10^{-7})(0.542)}{1.602\times10^{-19}}=8.4\times10^{11}\ \mathrm{cm^{-2}}
+\end{align*}
+\textbf{Why are the doses in the code higher?} We used 2.0\p{12}\cs{} for boron and 1.6\p{12}\cs{} for phosphorus. The formula gives the \emph{useful} dose, and part of the implanted dose is not useful:
+\begin{itemize}
+\item \textbf{Depth.} The real profile is not a sheet. Only the ions inside the depletion region, about 80\,nm deep, add to $Q_B$. Ions near its lower edge have a weaker effect than ions at the surface.
+\item \textbf{Loss to the oxide.} Some ions stop in the screen oxide, which is removed. Boron also moves into the growing gate oxide. This is why boron needs the higher dose.
+\item \textbf{Later heating.} The gate oxidation and the final anneal spread both profiles.
+\end{itemize}
+The final doses were therefore adjusted in Athena, not taken directly from the formula.
+
+\textbf{Why different energies?} Both profiles must stay close to the surface. Boron is lighter than phosphorus and travels deeper at the same energy, so it needs less: 15\,keV against 50\,keV.
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{vth.png}\\[4pt]
+\includegraphics[width=\linewidth]{vth_zoom.png}
+\caption{Left: phosphorus after the PMOS implant (\texttt{11.PMOSVthImplant.str}). Right: boron after the NMOS implant (\texttt{12.NMOSVthImplant.str}). Bottom: enlarged view of the surface. The two plots use different color scales, in powers of ten.}\label{fig:vt}\end{figure}
+\textbf{What the plots show: the new implants}
+\begin{itemize}
+\item \textbf{Phosphorus (left).} The thin red layer at the surface of the left active area is the PMOS threshold implant. The orange region below it is the n-well.
+\item \textbf{Boron (right).} The thin yellow-green layer at the surface of the right active area is the NMOS threshold implant. The turquoise region below it is the p-well.
+\item \textbf{The field oxide acts as a mask.} Both layers end at the field oxide, although the resist opening is wider and reaches $x=2.75$\um. At these low energies, the ions stop inside the thick oxide. The implants are therefore aligned to the active areas automatically.
+\item \textbf{Little diffusion yet.} No heating follows these implants before the plots, so the two thin layers are the implanted profiles.
+\end{itemize}
+\textbf{What the plots show: diffusion from the earlier steps}
+\begin{itemize}
+\item \textbf{Sideways diffusion of the wells.} The curved color bands come from the long drive-in. Phosphorus has moved from the n-well into the p-well side, and boron has moved in the opposite direction. The doping falls gradually, with no sharp edge at the mask position.
+\item \textbf{The n-well junction.} The thin purple line is where the two dopants are equal. It is about 2.3\um{} deep on the left and rises to the surface near $x=2.8$\um, under the central field oxide.
+\item \textbf{The channel stop.} The green spot under the right half of the central oxide in the boron plot is the implant from Section~\ref{sec:chstop}. A thin part of the junction line still follows the oxide edge above it, so phosphorus and boron are nearly equal in a very thin layer there at this stage.
+\item \textbf{Boron from the substrate.} Below about 3\um, the boron increases steadily toward the p$^+$ substrate. This boron diffused upward and is present on both sides, because the substrate is common to both transistors.
+\end{itemize}
+
+\textbf{Result in the finished device:}
+\begin{table}[H]\centering\small\caption{Channel doping and threshold voltage after all thermal steps}\label{tab:vtres}
+\begin{tabular}{lcc}\toprule
+Quantity & NMOS & PMOS\\\midrule
+Target channel doping (cm$^{-3}$) & 1.62\p{17} & 1.70\p{17}\\
+Surface doping in Athena (cm$^{-3}$) & 1.13\p{17} & 1.70\p{17}\\
+Peak doping in Athena (cm$^{-3}$) & 2.30\p{17} & 1.93\p{17}\\
+$V_T$ from the equation, using the surface doping (V) & $+0.531$ & $-0.706$\\
+$V_T$ from the equation, using the peak doping (V) & $+0.861$ & $-0.769$\\
+$V_T$ from the 1D Athena extraction (V) & $+0.798$ & $-0.823$\\\bottomrule
+\end{tabular}\\[3pt]
+{\footnotesize The equation uses the extracted oxide thickness, 13.4\,nm.}\end{table}
+\begin{itemize}
+\item \textbf{PMOS.} The surface doping matches the target. Phosphorus stays in the silicon when the gate oxide grows, so little is lost.
+\item \textbf{NMOS.} The surface doping is 30\% below the target, because boron moved into the gate oxide. The peak lies deeper and is above the target. The threshold depends on all the charge in the depletion region, not only on the surface value, so $V_{tn}$ falls between the two estimates.
+\item \textbf{The equation is only an estimate.} It assumes uniform doping, no oxide charge and an ideal gate. This explains why the PMOS value is slightly outside its two estimates.
+\end{itemize}
+These are 1D values for a long channel. The complete transistors are simulated in Atlas in Section~\ref{sec:atlas}.
+
+\subsection{Gate oxide}
+\begin{figure}[H]\centering\includegraphics[width=0.85\linewidth]{gateox_code.png}
+\caption{Athena code for the screen oxide strip, the gate oxidation and the thickness extraction.}\label{fig:gocode}\end{figure}
+
+\textbf{Why remove the screen oxide first?} The gate oxide must grow on clean silicon. The screen oxide has been hit by both threshold implants, so it contains damage and dopants. If it stayed, the gate oxide would be this damaged layer plus a new layer, and its total thickness would be hard to control. Growing a sacrificial oxide and removing it just before the gate oxide is a known method for high-quality gate oxides \cite{goqual}.
+
+\textbf{Why \texttt{etch oxide dry} and not \texttt{strip oxide}?} \texttt{strip} removes all of the named material, so it would also remove the field oxide. The etch removes only 20\,nm from the top. This clears the thin screen oxide with a safety margin, while the field oxide only decreases from about 470 to 450\,nm. In a real cleanroom, a wet oxide etch is used here \cite{goqual}, because it does not bombard the future channel with ions.
+
+\textbf{Why is the gate oxide so important?} It is the insulator between the gate and the channel, and it controls three things:
+\begin{itemize}
+\item \textbf{Threshold voltage and current.} Its thickness sets $C_{ox}$. This value appears in the threshold equation and decides how strongly the gate controls the channel.
+\item \textbf{Leakage and breakdown.} Both depend strongly on the oxide thickness \cite{goqual}. The gate must not conduct any direct current.
+\item \textbf{Interface quality.} The current flows directly under this oxide, so defects at the interface trap carriers and slow them down.
+\end{itemize}
+
+\textbf{Why dry oxidation?} The general comparison with wet oxidation was given for the pad oxide. For the gate oxide, quality is the main reason: dry oxidation gives a uniform film with good dielectric properties, while wet oxidation is kept for the field oxide, where this is less critical \cite{godry}. Its slow growth is also an advantage, because a thin film is then easy to control \cite{gokiel}.
+
+\paragraph{Growth of a thin dry oxide.} The growth is not proportional to time. The usual Deal--Grove model is valid only above about 30\,nm. Thinner dry oxides grow faster than it predicts, and the Massoud model was developed to describe them \cite{massoud}. Our oxide is 13.4\,nm, so it is in this fast-growth region.
+\fig{src_massoud}{Oxide thickness during the first hour of dry oxidation of (100) silicon, Deal--Grove and Massoud models. Reproduced from \cite{massoud}, Fig.\ 2.13.}{fig:massoud}{0.65}
+
+\textbf{What the figure shows:} the Massoud curves are above the Deal--Grove curves at both temperatures. The temperature has a much stronger effect than the model: after 60\,min, the oxide is about four times thicker at 1000\,$^\circ$C than at 900\,$^\circ$C.
+
+\textbf{Why is our oxide thicker than the 900\,$^\circ$C curve?} After 36\,min, the Massoud curve gives only about 7\,nm, while Athena gives 13.4\,nm. The conditions are the same, but the calculations are not:
+\begin{itemize}
+\item \textbf{Starting thickness.} The curves in the figure start from zero. Athena first adds a native oxide of 2\,nm on any bare silicon surface \cite{athena}.
+\item \textbf{Growth constants.} Athena also uses a Massoud thin-oxide term, but with its own constants \cite{athena}. They give a stronger enhancement at the start than the curve in the figure.
+\end{itemize}
+As a check, we calculated the growth with the 2\,nm starting oxide, the thin-oxide constants in the Athena manual and standard Deal--Grove constants for (100) silicon. This gives about 12.8\,nm after 36\,min, within 5\% of the Athena result. The figure is therefore used to show the behavior of thin oxides, not to predict our thickness. In a real furnace, the time would have to be calibrated with test wafers.
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{gateox.png}
+\caption{Structure after the screen oxide strip (left, \texttt{13.ScreenOxideStrip.str}) and after the gate oxidation (right, \texttt{14.GateOxide36Minutes.str}).}\label{fig:go}\end{figure}
+\textbf{What the plot shows:} on the left, the active areas have one thin line, which is the bare silicon surface. On the right, this line is thicker. It is the gate oxide, too thin to show its blue color at this scale. It joins the field oxide on both sides, so the silicon surface is completely covered.
+
+\paragraph{Extracted thickness.} The thickness is measured at the center of each gate, at $x=1.35$\um{} (PMOS) and $x=4.15$\um{} (NMOS).
+\begin{figure}[H]\centering\includegraphics[width=0.6\linewidth]{gateox_extract.png}
+\caption{Extracted gate oxide thickness, in \AA.}\label{fig:goext}\end{figure}
+\begin{table}[H]\centering\small\caption{Gate oxide compared with the target}\label{tab:go}
+\begin{tabular}{lccc}\toprule
+Quantity & Target & PMOS & NMOS\\\midrule
+Thickness (\AA) & 139 & 134.07 & 134.03\\
+Error & -- & $-3.55\%$ & $-3.58\%$\\
+$C_{ox}$ ($10^{-7}$\,F/cm$^2$) & 2.484 & 2.576 & 2.576\\
+Oxide field at 3.3\,V (MV/cm) & 2.37 & 2.46 & 2.46\\
+Calculated threshold shift (V) & -- & $+0.031$ & $-0.031$\\\bottomrule
+\end{tabular}\end{table}
+\textbf{Is it close enough to the target?} Yes. It is only 0.5\,nm thinner than planned. By the equation, this lowers both threshold magnitudes by about 0.03\,V, which is small. The two transistors differ by only 0.04\,\AA, so they have practically the same oxide.
+
+\textbf{Why does it differ from the target?}
+\begin{itemize}
+\item \textbf{The target is a design value.} The 13.9\,nm came from the threshold equation, not from a growth calculation. The time of 36\,min was chosen to come close to it.
+\item \textbf{Thin-oxide growth is hard to predict.} In the fast-growth region, simple hand formulas are not accurate.
+\item \textbf{Growth is sensitive to the furnace.} The rate rises exponentially with temperature, so a few degrees matter more than a few seconds. In a real furnace, temperature, pressure and the starting surface would add their own variation.
+\end{itemize}
+
+\textbf{Why do we want this range?} The optimizer looked between 13.5 and 14.1\,nm. Our result is 0.1\,nm below this range, and very close to the 13.5\,nm published for the onsemi C5 0.5\um{} process \cite{cfive}. Moving far from it in either direction causes problems:
+\begin{table}[H]\centering\small\caption{Effect of a gate oxide outside the chosen range}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+ & Too thin & Too thick\\\midrule
+Threshold & $|V_T|$ falls by about 0.06\,V per nm & $|V_T|$ rises by about 0.06\,V per nm\\
+Current & Higher & Lower, so the inverter is slower\\
+Oxide field & Higher, with more leakage and risk of breakdown & Lower and safer\\
+Doping & More channel doping needed for the same $V_T$ & Less channel doping needed\\\bottomrule
+\end{tabularx}\end{table}
+Our field of 2.46\,MV/cm is well below 4\,MV/cm, which is reported as a safe level for the gate oxide \cite{gofield}.
+
+\textbf{Trade-off.} This thickness is typical for 5\,V. For 3\,V transistors, about 9\,nm is more common, and a thicker oxide makes them slower \cite{gothree}. We accepted this, because with 9\,nm the threshold targets would need about twice the published channel doping, as the optimizer showed.
+
+\subsection{Dual-doped polysilicon gates}
+\textbf{Why polysilicon and not aluminum?} The gate is made before the source and drain, so it must survive their high-temperature anneal. Aluminum cannot, but polysilicon can. This allows the gate itself to mask the source and drain implants, so they line up with it automatically \cite{whypoly}.
+
+\textbf{Why two types of polysilicon?} The threshold equation in the analytical calculations assumes an n$^+$ gate on the NMOS and a p$^+$ gate on the PMOS. If n$^+$ poly were used for both, the PMOS would need an opposite-type threshold implant. Its channel would then form below the surface (a \emph{buried channel}), which has poor short-channel behavior \cite{buried}. With a matching gate for each transistor, both channels are at the surface and the two thresholds can be nearly symmetrical \cite{symm}.
+
+\begin{figure}[H]\centering\includegraphics[width=0.75\linewidth]{poly_code.png}
+\caption{Athena code for the p$^+$ and n$^+$ polysilicon depositions.}\label{fig:polycode}\end{figure}
+
+\paragraph{The deposit lines.} Both depositions use the same settings:
+\begin{itemize}
+\item \texttt{thick=0.35} is the thickness in \um. It must be thick enough to stop the source and drain implants, because the gate protects the channel from them.
+\item \texttt{divisions=10} gives 10 mesh layers inside the film, so the doping in it is calculated properly.
+\item \texttt{c.boron=1e20} or \texttt{c.phos=1e20} deposits the poly already doped. This high value makes the gate behave almost like a metal and keeps the depletion inside it small.
+\end{itemize}
+The deposition in Athena is fully conformal \cite{athena}: it covers the whole wafer with the same thickness and follows the shape of the surface. Each type therefore also lands on the wrong transistor and has to be etched from there.
+
+\paragraph{Why \texttt{deposit} and not \texttt{diffus}?} The two commands do different jobs:
+\begin{itemize}
+\item \texttt{deposit} \textbf{adds a new layer}. The gate does not exist yet, so a film has to be placed on top of the gate oxide.
+\item \texttt{diffus} \textbf{heats the wafer}. It moves dopants that are already present, or grows an oxide when oxygen or steam is used. It cannot create a polysilicon film.
+\end{itemize}
+The poly could also be deposited without doping and then doped by diffusion in a furnace. We did not choose this, for three reasons:
+\begin{itemize}
+\item \textbf{Heat.} Diffusion doping of poly needs about 900--1000\,$^\circ$C \cite{polydope}. This would also spread the threshold implants that are already in the channel, and could push boron through the gate oxide.
+\item \textbf{Uniform doping.} When the dopant is added during the deposition, it is distributed evenly through the film \cite{insitu}. Diffusion starts from the top surface, so the dopant has to travel down to the gate oxide.
+\item \textbf{Two types of gate.} A furnace dopes every exposed area with the same dopant, and photoresist cannot be used as a mask at this temperature.
+\end{itemize}
+
+\paragraph{First etch: remove the p$^+$ poly from the NMOS side.} The command \texttt{etch polysilicon right p1.x=2.75} removes all the poly to the right of $x=2.75$\um.
+\begin{itemize}
+\item \textbf{Why 2.75?} It is the middle of the 5.5\um{} structure and the center of the central field oxide. The cut is far from both active areas, so a small error would not touch a transistor.
+\item \textbf{Why write \texttt{polysilicon}?} Only the named material is etched \cite{athena}. The gate oxide and the field oxide under it stay in place.
+\end{itemize}
+
+\paragraph{Second etch: remove the n$^+$ poly from the PMOS side.} The n$^+$ poly now covers everything, and on the left it lies \textbf{on top of} the p$^+$ poly. The command \texttt{etch polysilicon left p1.x=2.75} cannot be used here. Athena sees both layers as the same material, polysilicon, so it would remove the p$^+$ gate as well. The etch must stop at a chosen depth, so we draw a closed box with four points.
+\begin{table}[H]\centering\small\caption{The four points of the second etch}\label{tab:polypts}
+\begin{tabularx}{\linewidth}{lll>{\raggedright\arraybackslash}X}\toprule
+Command & Point $(x,y)$ & Position & Why this value\\\midrule
+\texttt{start} & $(-1.0,\,-20)$ & Top left & $x=-1$ is outside the left edge and $y=-20$ is far above the wafer, so nothing is missed\\
+\texttt{cont} & $(2.75,\,-20)$ & Top right & Same boundary as the first etch, so the n$^+$ poly on the NMOS side is kept\\
+\texttt{cont} & $(2.75,\,-0.32)$ & Bottom right & Goes down to the chosen depth\\
+\texttt{done} & $(-1.0,\,-0.32)$ & Bottom left & Back to the left edge; \texttt{done} closes the box\\\bottomrule
+\end{tabularx}\end{table}
+Everything named polysilicon inside this box is removed. In Athena, $y$ is negative above the original wafer surface.
+
+\textbf{Is phosphorus-doped poly really placed above boron-doped poly?} Yes, but only on the PMOS side and only for a short time, because a deposition covers the whole wafer:
+\begin{table}[H]\centering\small\caption{Polysilicon present on each side after every step}\label{tab:polysteps}
+\begin{tabular}{lll}\toprule
+Step & PMOS side & NMOS side\\\midrule
+1. Deposit p$^+$ poly & p$^+$ & p$^+$\\
+2. Etch the right side & p$^+$ & none\\
+3. Deposit n$^+$ poly & p$^+$ with n$^+$ above it & n$^+$\\
+4. Box etch & p$^+$ & n$^+$\\\bottomrule
+\end{tabular}\end{table}
+The two dopants do not mix. Diffusion needs heat, and there is no heating step between the two depositions and the box etch. The first heating after them is the final 20\,s anneal, and by then the n$^+$ layer has been removed from the PMOS gate. The two types also touch at $x=2.75$\um, but this part is above the field oxide and is removed by the gate patterning.
+
+\textbf{Why $y=-0.32$?} This is the most important value. The poly on the PMOS active area starts at about $y=0$, so the p$^+$ layer ends at about $y=-0.35$ and the n$^+$ layer is above it.
+\begin{itemize}
+\item At exactly $-0.35$, a small thickness difference could leave some n$^+$ poly on the p$^+$ gate.
+\item At $-0.32$, the etch goes about 0.03\um{} into the p$^+$ poly. All the n$^+$ poly above the PMOS is removed, and about 0.32\um{} of p$^+$ poly remains.
+\end{itemize}
+The PMOS gate is therefore slightly thinner than the NMOS gate. This does not change the threshold, which depends on the doping type of the gate and not on its thickness.
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{poly.png}\\[4pt]
+\includegraphics[width=\linewidth]{poly_zoom.png}
+\caption{Left: after the p$^+$ poly deposition and etch (\texttt{15.PPolyDeposition.str}). Right: after the n$^+$ poly deposition and etch (\texttt{16.NPolyDeposition.str}). Bottom: enlarged view of the surface.}\label{fig:poly}\end{figure}
+\textbf{What the plots show:}
+\begin{itemize}
+\item \textbf{Left.} The p$^+$ poly covers only the PMOS side and ends with a vertical edge at $x=2.75$\um. It follows the bumps of the field oxide, because the deposition is conformal.
+\item \textbf{Right, PMOS side.} The poly surface is completely flat at $y=-0.32$\um, because the box has a straight bottom. The poly is thinner above the field oxide, but this part is not used.
+\item \textbf{Right, NMOS side.} The n$^+$ poly keeps its full 0.35\um{} and its natural shape.
+\item \textbf{The peak at $x=2.75$\um.} The n$^+$ poly also covered the vertical edge of the p$^+$ poly, so it is about twice as thick there, 0.70\um. This is not an error. It is above the field oxide and is removed when the gates are patterned.
+\item \textbf{Color.} Both types appear in the same yellow, because the plot shows the material and not the doping.
+\end{itemize}
+
+\textbf{In a real process,} the poly is usually deposited once, and each side is then doped by a masked implant, as shown in Figure~\ref{fig:dualpoly}.
+\fig{src_dualpoly}{Conventional dual polysilicon gate process. Left (FIG.\ 1A): one polysilicon layer (5) is deposited over both wells. Right (FIG.\ 1B): masked implants turn it into p$^+$ poly (5b) on the PMOS side and n$^+$ poly (5a) on the NMOS side. (1) substrate, (2) isolation, (3a) P-well, (3b) N-well, (4) gate oxide. Reproduced from \cite{dualfig}.}{fig:dualpoly}{0.98}
+The figure has the PMOS on the left and the NMOS on the right, as in our structure, and it shows the same idea as our code. The film is first created by deposition over the whole wafer, and the doping type is then chosen separately for each transistor. The difference is only in how the doping is added: the figure uses implants, while our code deposits poly that is already doped and etches it from the wrong side. The isolation in the figure is a trench, while ours is a LOCOS field oxide.
+
+The box etch with an exact depth is a simulation method; in a cleanroom, it would be difficult to stop inside the same material. The final structure is equivalent: a p$^+$ gate on the PMOS and an n$^+$ gate on the NMOS.
+
+\textbf{A risk of p$^+$ gates.} Boron can diffuse from the gate through a thin oxide into the channel and shift the threshold \cite{bpen}. This is reported mainly for oxides below 125\,\AA{} \cite{bthin}. Ours is 134\,\AA, slightly above this value, and the final anneal is short.
+
+\paragraph{Gate patterning.} The poly still covers both transistors completely. This step keeps only one 0.50\um{} strip on each active area and removes the rest.
+\begin{figure}[H]\centering\includegraphics[width=0.62\linewidth]{gates_code.png}
+\caption{Athena code for the gate patterning.}\label{fig:gatecode}\end{figure}
+
+\textbf{Why is this step critical?} The width of the strip is the drawn gate length $L_g$, which determines the channel length \cite{softland}. A deviation of up to about 10\% is usually accepted \cite{gatecd}, which is only 0.05\um{} here. A longer gate gives less current, and a shorter gate gives stronger short-channel effects.
+
+\textbf{Why three etches?} Two gates have to remain, so the poly must be removed from three areas:
+\begin{table}[H]\centering\small\caption{The three parts of the gate etch}\label{tab:gateetch}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X}\toprule
+Command & Removes & Result\\\midrule
+\texttt{left p1.x=1.10} & Everything left of 1.10 & Left edge of the PMOS gate\\
+\texttt{start} \ldots{} \texttt{done} & 1.60 to 3.90 & Right edge of the PMOS gate and left edge of the NMOS gate. It also removes the peak at $x=2.75$\um{} and separates the two gates\\
+\texttt{right p1.x=4.40} & Everything right of 4.40 & Right edge of the NMOS gate\\\bottomrule
+\end{tabularx}\end{table}
+\[
+L_g(\mathrm{PMOS})=1.60-1.10=0.50\ \mu\mathrm{m},\qquad L_g(\mathrm{NMOS})=4.40-3.90=0.50\ \mu\mathrm{m}
+\]
+\textbf{Why these positions?} The gates are centered on their active areas, at $x=1.35$ and 4.15\um. This leaves about 0.4\um{} of silicon on each side for the source and the drain. The two gates are also symmetrical around the center of the structure, $x=2.75$\um. The mesh was made finest at these four edges, because the junctions that form there decide \Leff.
+
+\textbf{Why does the middle etch need a box?} \texttt{left} and \texttt{right} remove everything on one side of a line, so they cannot remove only a middle part. The box needs two limits in $x$, 1.60 and 3.90.
+
+\textbf{Why $y=10$ here, but $y=-0.32$ before?} In the previous step, the etch had to stop inside the poly to protect the p$^+$ layer below. Here, the full thickness of the poly must be removed, so the box is made deeper than the whole structure. This is safe because only \texttt{polysilicon} is etched. The gate oxide, the field oxide and the silicon stay, although they are inside the box.
+
+\textbf{What does a real process need?} The pattern is defined by photolithography and transferred by a plasma etch with two properties:
+\begin{itemize}
+\item \textbf{Anisotropic:} it etches only downward, so the gate has the same width as the mask \cite{kthetch}. A sideways etch would undercut the mask and shorten the gate.
+\item \textbf{Selective:} it etches poly much faster than oxide. If the thin gate oxide were lost, the silicon of the source and drain would also be etched \cite{softland}.
+\end{itemize}
+\fig{src_gateetch}{Polysilicon gate etch profiles. Left (FIG.\ 1): the sidewall (16) is vertical. Right (FIG.\ 2): undercut (15) at the bottom of the gate. (10) substrate, (12) gate oxide, (14) polysilicon gate, (17) native oxide, (18) photoresist. Reproduced from \cite{gateprof}.}{fig:gateprof}{0.72}
+In both drawings, the photoresist has the same width. With the undercut, however, the gate is narrower where it touches the gate oxide. This is the part that controls the channel, so the real gate length is shorter than the mask.
+
+The etch command in Athena is geometric, so it gives the ideal vertical profile and the exact length. In a cleanroom, the final length must be measured after the etch.
+
+\begin{figure}[H]\centering\includegraphics[width=0.92\linewidth]{gates.png}\\[4pt]
+\includegraphics[width=0.92\linewidth]{gates_zoom.png}
+\caption{Patterned polysilicon gates (\texttt{17.GatePatterning.str}). Bottom: enlarged view of the surface, stretched vertically.}\label{fig:gates}\end{figure}
+\textbf{What the plot shows:}
+\begin{itemize}
+\item \textbf{Two separate gates.} The PMOS gate is on the left and the NMOS gate is on the right. Their edges are at 1.10, 1.60, 3.90 and 4.40\um, as in the code.
+\item \textbf{Vertical sidewalls.} The gate length is the same at the top and at the bottom.
+\item \textbf{Different heights.} The PMOS gate is slightly lower, about 0.32\um{} against 0.35\um, because of the earlier box etch.
+\item \textbf{The peak is gone.} No poly is left on the field oxide, so the p$^+$ and n$^+$ poly no longer touch.
+\item \textbf{The gate oxide is still there.} The thin line also continues outside the gates. The LDD implants will pass through it.
+\end{itemize}
+From this step, each gate protects its channel. The LDD, source and drain implants enter only beside it, so they are aligned to the gate automatically.
+
+\subsection{LDD implants}
+\paragraph{The key idea.} LDD means \emph{lightly doped drain}. The source and drain are made in two parts: a \textbf{shallow, lightly doped} part next to the channel, and a \textbf{deep, heavily doped} part farther away. The implants in this section make only the first part. The spacers and the deep source/drain follow in the next two sections.
+\fig{src_ldd}{MOSFET with LDD regions. (15) channel, (22, 24) LDD, (36, 38) heavily doped source/drain, (32, 34) spacers, (16) gate, (18) gate oxide, (20) gate top insulator, (12) substrate. Reproduced from \cite{lddfig}, FIG.\ 1.}{fig:lddfig}{0.55}
+In the drawing, the LDD regions are the two small areas under the gate edges. They separate the channel from the heavily doped regions, so the current passes through channel, LDD and drain, in this order.
+
+\paragraph{The problem without an LDD: hot carriers.} When the transistor is on, most of the drain voltage drops in a short region at the drain end of the channel. For our NMOS, even the \emph{average} field along the channel is already high:
+\[
+E_{avg}\approx\frac{V_{DD}}{L_{\mathrm{eff}}}=\frac{3.3}{0.429\times10^{-4}}\approx77\ \mathrm{kV/cm}
+\]
+The peak at the drain is higher than this average, and carriers become strongly heated in fields above about 100\,kV/cm \cite{hotfield}. This leads to damage in three steps:
+\begin{enumerate}
+\item The field gives the carriers a very high energy. They are then called \emph{hot carriers}.
+\item Some of them enter the gate oxide near the drain and stay trapped there.
+\item The trapped charge changes the threshold voltage and lowers the current with time, so the transistor becomes unreliable.
+\end{enumerate}
+The effect is stronger in the NMOS, because electrons are more mobile than holes \cite{hotnmos}.
+
+\paragraph{How the LDD solves it.} The LDD makes the change in doping between the channel and the drain gradual instead of sudden. Part of the drain voltage then drops across the LDD, so the same voltage is spread over a longer distance and the peak field is lower \cite{lddfig}.
+\begin{table}[H]\centering\small\caption{Transistor without and with an LDD}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+ & Without LDD & With LDD\\\midrule
+Doping change at the drain & Sudden & Gradual, in two steps\\
+Peak electric field & High & Lower\\
+Hot carriers & Many, with damage to the oxide & Fewer, with a longer lifetime\\
+Junction next to the channel & Deep & Shallow, so the gate keeps better control of the channel\\
+Series resistance & Low & Higher, which reduces the current slightly\\\bottomrule
+\end{tabularx}\end{table}
+\textbf{Why not make the whole drain lightly doped?} Its resistance would be too high, and the metal could not make a good contact to it. The heavily doped part is therefore still needed under the contact. The LDD is only a short bridge between it and the channel.
+
+\textbf{Why is it also made at the source?} The field is high only at the drain, so the source does not need an LDD for this reason. However, one implant beside the gate forms both sides at the same time without an extra mask, and the transistor stays symmetrical.
+
+The LDD is also the part that reaches under the gate, so it sets \Leff.
+
+\begin{figure}[H]\centering\includegraphics[width=0.9\linewidth]{ldd_code.png}
+\caption{Athena code for the two LDD implants and the junction depth extraction.}\label{fig:lddcode}\end{figure}
+Each implant uses a photoresist mask that opens one side only. On the open side, the gate and the field oxide block the ions, so the dopant enters only between them.
+
+\paragraph{Why BF$_2$ and not boron for the PMOS?} The target depth is only 0.10\um. Boron is a very light ion, so it penetrates deeply and also leaves a long channeling tail \cite{bftwo}. To stay shallow, it would need a very low energy. BF$_2$ solves this because it is a heavier molecule. When it hits the surface it breaks apart, and its energy is shared according to mass. The boron atom receives only 11/49 of it \cite{mitbf}:
+\[
+E_B=E_{BF_2}\times\frac{11}{49}=25\times\frac{11}{49}\approx5.6\ \mathrm{keV}
+\]
+\begin{table}[H]\centering\small\caption{Boron and BF$_2$ for a shallow p-type implant}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+ & Boron & BF$_2$\\\midrule
+Energy for the same depth & About 5.6\,keV & 25\,keV\\
+In a real implanter & Difficult, because the beam current is low at such a low energy \cite{mitbf} & Easier, with a stable beam\\
+Dopant in the silicon & Boron & Boron\\
+Side effect & Long tail & Fluorine can increase boron diffusion through the gate oxide \cite{bftwo}\\\bottomrule
+\end{tabularx}\end{table}
+The fluorine is not a dopant, so the result is still a p-type region made by boron. At high dose, BF$_2$ can also make the silicon amorphous and reduce channeling. This does \textbf{not} apply here: no amorphization is reported at 2\p{13}\cs{} \cite{mitbf}, and our dose is only 1.2\p{13}\cs. We use BF$_2$ for its low effective energy.
+
+\textbf{Why was boron used in the earlier implants?} The wells, the channel stop and the threshold implant need more depth, so boron was the suitable ion there.
+
+\paragraph{Why phosphorus for the NMOS?} Phosphorus (mass 31) is much heavier than boron, so 15\,keV already gives a shallow layer. Arsenic would be even shallower, but phosphorus diffuses more and gives a more gradual profile, which lowers the peak field further \cite{lddphos}. Arsenic is kept for the deep source and drain.
+
+\paragraph{Why a low dose?} The dose of 1.2\p{13}\cs{} is more than 100 times lower than the p$^+$ source/drain dose (1.5\p{15}\cs) and about 30 times lower than the n$^+$ one (3.5\p{14}\cs). It must be high enough to change the type of the silicon under it, but low enough to keep the field low. The cost is a higher series resistance.
+
+\paragraph{Why different tilt and rotation?} The gates are now standing on the surface, so a tilted beam can leave a shadow beside them. With a gate height of 0.35\um:
+\[
+s=0.35\,\tan(7^\circ)=0.043\ \mu\mathrm{m}
+\]
+Only one side of the gate would be shadowed, so the source and the drain would not be equal. Such an asymmetry has been measured for the common 7$^\circ$ tilt, and 0$^\circ$ was recommended \cite{shadow}. We avoid it in two ways:
+\begin{itemize}
+\item \textbf{PMOS, \texttt{tilt=0}:} the beam is vertical, so there is no shadow.
+\item \textbf{NMOS, \texttt{tilt=7 rotation=90}:} the beam leans along the gate and not across it. This keeps the 7$^\circ$ tilt against channeling, and both sides receive the same dose.
+\end{itemize}
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{ldd.png}\\[4pt]
+\includegraphics[width=\linewidth]{ldd_zoom.png}
+\caption{Left: boron after the p-LDD implant (\texttt{18.PLDDImplant.str}). Right: phosphorus after the n-LDD implant (\texttt{19.NLDDImplant.str}). Bottom: enlarged view of the surface. The two plots use different color scales, in powers of ten.}\label{fig:ldd}\end{figure}
+\textbf{What the plots show:}
+\begin{itemize}
+\item \textbf{p-LDD (left).} Two orange and yellow regions, one on each side of the PMOS gate. Below them, the color fades down to about 0.2\um. This is the low-concentration tail of the vertical implant.
+\item \textbf{n-LDD (right).} Two red regions, one on each side of the NMOS gate.
+\item \textbf{Self-alignment.} All four regions start at the gate edges. The channel under each gate received no LDD dopant, because the gate stopped it.
+\item \textbf{Symmetry.} The two sides of each gate look the same, so there is no shadowing.
+\item \textbf{A small overlap.} The regions already extend slightly under the gate, because the ions scatter sideways. The final anneal increases this overlap.
+\item \textbf{Older layers.} The left plot still shows the NMOS threshold boron and the channel stop. The gate oxide is also visible as a thin blue layer.
+\end{itemize}
+
+\paragraph{Extracted depth.} The depth is measured at $x=1.05$ and 4.45\um. Both points are 0.05\um{} outside a gate edge, where only the LDD is present. \texttt{junc.occno=1} selects the first junction below the surface.
+\begin{figure}[H]\centering\includegraphics[width=0.6\linewidth]{ldd_extract.png}
+\caption{Extracted LDD junction depths before the anneal, in \um.}\label{fig:lddext}\end{figure}
+\begin{table}[H]\centering\small\caption{LDD junction depth}\label{tab:ldd}
+\begin{tabular}{lcccc}\toprule
+ & Target (\um) & After implant (\um) & After anneal (\um) & Final error\\\midrule
+p-LDD (PMOS) & 0.10 & 0.0956 & 0.1126 & $+12.6\%$\\
+n-LDD (NMOS) & 0.08 & 0.0632 & 0.0691 & $-13.6\%$\\\bottomrule
+\end{tabular}\end{table}
+\begin{itemize}
+\item \textbf{Why extract before the anneal?} It separates the two effects: the implant sets most of the depth, and the anneal adds 17\,nm to the p-LDD and 6\,nm to the n-LDD.
+\item \textbf{Why not adjust each depth to its exact target?} The same implants also decide \Leff{} and the threshold voltage. We accepted a depth error below 14\% to keep the whole transistor close to its targets.
+\end{itemize}
+
+\subsection{Sidewall spacers}
+\textbf{Why are spacers needed?} The LDD is now next to the gate. If the heavy source/drain implant were done immediately, it would enter the same area, cover the LDD completely and touch the channel. The spacers are small oxide walls on both sides of the gate. They protect the LDD beside the gate and move the heavy implant away from it by one spacer width \cite{spmask}. Without spacers, there would be no LDD in the finished transistor.
+
+\begin{figure}[H]\centering\includegraphics[width=0.6\linewidth]{spacer_code.png}
+\caption{Athena code for the spacer deposition and etchback.}\label{fig:spcode}\end{figure}
+
+\paragraph{How two simple lines make the ``ears''.} No photoresist or mask is used. The shape comes from combining two opposite properties:
+\begin{enumerate}
+\item \textbf{The deposition is conformal.} It adds 0.12\um{} of oxide in \emph{every} direction: on top of the gate, on the silicon and on the vertical sides of the gate.
+\item \textbf{The etch is directional.} It removes 0.12\um{} only \emph{straight down}. It does not etch sideways.
+\end{enumerate}
+The important point is the \textbf{vertical} thickness of the oxide, because this is what the etch has to remove:
+\begin{table}[H]\centering\small\caption{Why the oxide stays only beside the gate}
+\begin{tabular}{lccc}\toprule
+Position & Vertical oxide (\um) & Removed (\um) & Left (\um)\\\midrule
+On top of the gate & 0.12 & 0.12 & 0\\
+On the open silicon & 0.12 & 0.12 & 0\\
+Directly beside the gate & $0.35+0.12=0.47$ & 0.12 & \textbf{0.35}\\\bottomrule
+\end{tabular}\\[3pt]
+{\footnotesize Values for the NMOS gate. The thin gate oxide under the deposited layer is not counted.}\end{table}
+Beside the gate, the etch meets a column of oxide as high as the gate plus the film. After 0.12\um{} is removed, a wall as high as the gate remains. A spacer therefore stays only where a vertical side makes the film locally thicker \cite{spself}.
+
+\textbf{Why is the outer top corner round?} At the upper corner of the gate, the film grows equally in all directions, so its outside surface is a quarter circle with a radius of 0.12\um. The etch moves this shape down without changing it. At a distance $d$ from the gate, with $t=0.12$\um, the height of the spacer is
+\[
+h(d)=h_{gate}+\sqrt{t^2-d^2}-t ,\qquad 0\le d\le t
+\]
+\begin{table}[H]\centering\small\caption{Calculated spacer height beside the NMOS gate ($h_{gate}=0.35$\um)}
+\begin{tabular}{lccccc}\toprule
+Distance from the gate $d$ (\um) & 0 & 0.03 & 0.06 & 0.09 & 0.12\\\midrule
+Spacer height $h$ (\um) & 0.35 & 0.35 & 0.33 & 0.31 & 0.23\\\bottomrule
+\end{tabular}\end{table}
+The spacer is as high as the gate on the inner side, curves down slowly, and ends with a vertical wall about 0.23\um{} high. This gives the shape of an ear.
+\fig{src_spacer}{Spacer formation. Left (FIG.\ 1): spacer oxide (18) deposited over the gate and the substrate. Right (FIG.\ 2): the spacers (18) that remain beside the gate, after the deep source/drain (20) has also been made. (10) substrate, (12) gate oxide, (14) gate, (16) LDD. Reproduced from \cite{spfig}.}{fig:srcspacer}{0.95}
+The figure shows the same two steps as our code, with the same material. The LDD (16) is already present before the spacers are made. The right drawing also shows why they are needed: the deep source/drain (20) starts at the outer edge of the spacer, so the LDD remains only under it. This deep implant is our next step. The left drawing shows square corners because it is a simple sketch; a conformal film has round corners, as in our plot. The thickness of the deposited film determines the width of the spacer \cite{spmask}.
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{spacers.png}\\[4pt]
+\includegraphics[width=\linewidth]{spacers_zoom.png}
+\caption{Left: after the oxide deposition (\texttt{20.SpacerDeposition.str}). Right: after the etchback (\texttt{21.SpacerEtchback.str}). Bottom: enlarged view of the surface, stretched vertically.}\label{fig:spacers}\end{figure}
+\textbf{What the plots show:}
+\begin{itemize}
+\item \textbf{Left.} The oxide covers everything like a blanket. The outer corners above the gates are already round.
+\item \textbf{Right.} The top of each gate is free of oxide, and one spacer is left on each side. There are four spacers in total.
+\item \textbf{Width.} The outer edges are at $x=0.98$, 1.72, 3.78 and 4.52\um, and the gate edges are at 1.10, 1.60, 3.90 and 4.40\um. Each spacer is therefore 0.12\um{} wide, which is equal to the target.
+\item \textbf{Height.} The PMOS spacers are slightly lower, because the PMOS gate is lower.
+\item \textbf{Field oxide.} It received 0.12\um{} and lost 0.12\um, so its thickness did not change.
+\item \textbf{Gate oxide.} The etch removes only the thickness that was deposited, so the thin gate oxide stays on the source and drain areas.
+\end{itemize}
+
+\textbf{Why 0.12\um?} The spacer width decides how much of the LDD remains:
+\begin{table}[H]\centering\small\caption{Effect of the spacer width}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+Too narrow & Too wide\\\midrule
+The heavy source/drain diffuses through the LDD and reaches the channel, so the LDD loses its effect & The LDD is long, so the series resistance is higher and the current is lower\\\bottomrule
+\end{tabularx}\end{table}
+\textbf{Why \texttt{dry}?} A wet etch works in all directions, so it would also remove the oxide from the sides of the gate and no spacer would remain. The method is \emph{self-aligned}: the spacer is always beside the gate, without a mask that could be misplaced \cite{spself}.
+
+\textbf{In a real process,} the etch is slightly longer than needed, to clear the whole wafer. It is also not perfectly vertical, so the spacer can be narrower than the deposited film \cite{spside}. In Athena, the etch is ideal, and both values are equal.
+
+\subsection{Deep source/drain and activation}
+\paragraph{Source/drain implants.} The spacers now cover the LDD, so the heavily doped regions can be made. They carry the current from the metal contact to the LDD, so they must have a low resistance.
+\begin{figure}[H]\centering\includegraphics[width=0.75\linewidth]{sd_code.png}
+\caption{Athena code for the p$^+$ and n$^+$ source/drain implants.}\label{fig:sdcode}\end{figure}
+\begin{table}[H]\centering\small\caption{The LDD and the source/drain implants}\label{tab:sdimp}
+\begin{tabular}{lcccc}\toprule
+ & \multicolumn{2}{c}{PMOS} & \multicolumn{2}{c}{NMOS}\\
+ & LDD & Source/drain & LDD & Source/drain\\\midrule
+Ion & BF$_2$ & BF$_2$ & Phosphorus & Arsenic\\
+Dose (cm$^{-2}$) & 1.2\p{13} & 1.5\p{15} & 1.2\p{13} & 3.5\p{14}\\
+Energy (keV) & 25 & 55 & 15 & 40\\
+Target depth (\um) & 0.10 & 0.25 & 0.08 & 0.20\\\bottomrule
+\end{tabular}\end{table}
+Each implant also enters the open gate. This is not a problem, because the types match: BF$_2$ enters the p$^+$ gate and arsenic enters the n$^+$ gate.
+
+\textbf{Why does the PMOS plot show boron, although BF$_2$ was implanted?} BF$_2$ exists only in the ion beam. The molecule breaks apart at the surface, and after that the boron and fluorine atoms move separately. Boron is the atom that gives the p-type doping, so it is the one that has to be plotted. Its share of the energy is
+\[
+E_B=55\times\frac{11}{49}\approx12.3\ \mathrm{keV}
+\]
+The same is true for diffusion: in the anneal, single boron atoms move, not BF$_2$ molecules. The diffusion length must therefore be calculated with the diffusivity of \textbf{boron}.
+
+\paragraph{Why arsenic for the NMOS source and drain?} Phosphorus was used for the LDD, but here it would be a poor choice. This implant has a high dose and is close to the channel, so the dopant must stay where it is placed.
+\begin{itemize}
+\item \textbf{It is heavy.} Arsenic has a mass of 75, against 31 for phosphorus. It stops close to the surface, so 40\,keV still gives a shallow layer.
+\item \textbf{It diffuses slowly.} Its diffusivity is about one tenth of that of boron or phosphorus, and its profile is abrupt \cite{npas}. It moves very little during the anneal.
+\item \textbf{It can reach a high concentration.} It fits well into the silicon lattice, so a high doping is possible without straining it \cite{npas}. This gives a low resistance.
+\end{itemize}
+The effect can be estimated with the diffusion length $\sqrt{Dt}$ for our anneal, 20\,s at 1000\,$^\circ$C:
+\begin{table}[H]\centering\small\caption{Diffusion length during the anneal, for low doping}\label{tab:difflen}
+\begin{tabular}{lcccc}\toprule
+Dopant & $D_0$ (cm$^2$/s) & $E_a$ (eV) & $D$ at 1000\,$^\circ$C (cm$^2$/s) & $\sqrt{Dt}$ (nm)\\\midrule
+Boron & 0.76 & 3.46 & 1.5\p{-14} & 5.5\\
+Phosphorus & 3.85 & 3.66 & 1.2\p{-14} & 5.0\\
+Arsenic & 9.17 & 3.99 & 1.5\p{-15} & \textbf{1.7}\\\bottomrule
+\end{tabular}\end{table}
+Arsenic moves about three times less than phosphorus or boron. The values for arsenic are from \cite{plumdiff}. At the very high doping of the source and drain, all three diffuse faster than this table shows, but the order stays the same.
+\fig{src_diffusivity}{Intrinsic diffusivity of common dopants in silicon against temperature. The bottom axis is $1000/T$, so the temperature decreases from left to right. Reproduced from \cite{plumdiff}.}{fig:diffus}{0.6}
+
+\textbf{What the figure shows:} the dopants form two groups. Boron, indium and phosphorus are the fast group, and arsenic and antimony are the slow group. At 1000\,$^\circ$C, boron is at about $10^{-14}$ and arsenic at about $10^{-15}$\,cm$^2$/s, a factor of ten, which agrees with Table~\ref{tab:difflen}. The lines are straight because the diffusivity depends exponentially on $1/T$.
+
+\textbf{Why phosphorus in the LDD and arsenic here?} The two regions need opposite properties. The LDD needs a \emph{gradual} profile to lower the field, so the faster phosphorus is useful. The source and drain need an \emph{abrupt}, highly doped region that does not spread into the channel, so arsenic is better.
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{sd.png}\\[4pt]
+\includegraphics[width=\linewidth]{sd_zoom.png}
+\caption{Left: boron after the p$^+$ implant (\texttt{22.PSourceDrainImplant.str}). Right: arsenic after the n$^+$ implant (\texttt{23.NSourceDrainImplant.str}). Bottom: enlarged view of the surface. The color scales are very different: boron from $10^{14.2}$ to $10^{20.5}$\cc, arsenic from $10^{5}$ to $10^{20}$\cc.}\label{fig:sd}\end{figure}
+\textbf{What the plots show:}
+\begin{itemize}
+\item \textbf{p$^+$ regions (left).} The red areas on both sides of the PMOS gate are the new source and drain, above $10^{20}$\cc{} of boron. They begin at the spacers. The thinner green parts under the spacers are the p-LDD.
+\item \textbf{n$^+$ regions (right).} The red areas on both sides of the NMOS gate are the arsenic. The rest of the structure has no arsenic, because this is the only step that uses it.
+\item \textbf{Is the arsenic really deeper?} It appears to reach 0.7\um, but this is an effect of the color scale. The green and blue parts are below about $10^{15}$\cc, which is less than the p-well doping, so they do not form a junction. Reading both plots at the same level of $10^{17}$\cc{} gives about 0.21\um{} for boron and only about 0.12\um{} for arsenic.
+\item \textbf{No diffusion yet.} Both plots are taken before the anneal. The colors show where the ions stopped, not where they diffused.
+\item \textbf{A small asymmetry.} The arsenic on the left of the NMOS gate reaches slightly under the spacer, and on the right it starts slightly outside it. This is the shadow of the 7$^\circ$ tilt. The LDD fills this small distance on both sides, so the source and the drain stay connected to the channel.
+\end{itemize}
+
+\paragraph{Activation anneal.} The implanted ions stop at random positions and damage the crystal. Before the anneal, most of them are not in lattice positions, so they do not act as dopants. The anneal repairs the damage and moves the dopants into the lattice, where they become electrically active.
+\begin{figure}[H]\centering\includegraphics[width=0.85\linewidth]{rta_code.png}
+\caption{Athena code for the anneal and the threshold voltage extraction.}\label{fig:rtacode}\end{figure}
+
+\textbf{Why a rapid anneal (RTA) and not a furnace?} Heat repairs the crystal, but it also makes the dopants diffuse. Repair has a higher activation energy (about 5\,eV) than diffusion (3--4\,eV), so a high temperature for a short time favors repair \cite{nptelrta}. Table~\ref{tab:rta} compares our 20\,s with a 20\,min furnace step at the same temperature, using $2\sqrt{Dt}$ and the diffusivities of Table~\ref{tab:difflen}.
+\begin{table}[H]\centering\small\caption{Diffusion broadening $2\sqrt{Dt}$ at 1000\,$^\circ$C, for low doping}\label{tab:rta}
+\begin{tabular}{lcc}\toprule
+Dopant & 20 seconds (ours) & 20 minutes (furnace)\\\midrule
+Boron & 11\,nm & 86\,nm\\
+Phosphorus & 10\,nm & 77\,nm\\
+Arsenic & 3.4\,nm & 27\,nm\\\bottomrule
+\end{tabular}\end{table}
+A broadening of 86\,nm is almost as large as the whole p-LDD depth, so a furnace step would destroy the shallow junctions and shorten \Leff.
+
+\paragraph{The code, line by line.}
+\begin{itemize}
+\item \texttt{method full.cpl} selects the fully coupled diffusion model. Dopants move together with point defects (vacancies and interstitials), and each influences the other \cite{athena}. It affects only the lines after it.
+\item \texttt{time=20 seconds}: the word \texttt{seconds} is essential. The default unit is minutes, so \texttt{time=20} alone would mean 20\,min, which is the furnace column of Table~\ref{tab:rta}.
+\item \texttt{nitro}: nitrogen does not react with the surface, so no new oxide grows and no silicon is lost.
+\item \texttt{structure outf=24.RTA20Seconds.str} saves the complete structure at this moment: the mesh, the materials and all dopant concentrations. TonyPlot opens this file to draw the plots, and it can also be loaded again to continue the simulation from this step. The name follows our rule \emph{number.process and time}, so the files stay in the order of the process.
+\end{itemize}
+
+\textbf{Is \texttt{full.cpl} the right model?} The Athena manual recommends a model for each case (Figure~\ref{fig:manmethod}).
+\begin{figure}[H]\centering\includegraphics[width=0.8\linewidth]{manual_method.png}
+\caption{Recommended \texttt{method} statements for typical processes (Table 2-1). Reproduced from \cite{athena}.}\label{fig:manmethod}\end{figure}
+Our LDD and source/drain doses are above 1\p{13}\cs, so \texttt{full.cpl} is the recommended family. \texttt{fermi} is not suitable here, because the silicon is damaged and the peak doping exceeds 1\p{20}\cc.
+
+\textbf{Limitation.} The table recommends the statement \emph{before} the implants and together with \texttt{cluster.dam high.conc}. Our statement is placed after the implants, directly before the anneal, and does not include these two options. The anneal itself uses the coupled model, but the clusters of implant damage are not simulated. In a real wafer, this damage releases defects that speed up diffusion for a short time (transient enhanced diffusion). The real junctions could therefore be somewhat deeper than our results.
+
+\begin{figure}[H]\centering\includegraphics[width=0.95\linewidth]{rta.png}\\[4pt]
+\includegraphics[width=0.95\linewidth]{rta_zoom.png}
+\caption{Net doping after the anneal, with the junctions as a purple line (\texttt{24.RTA20Seconds.str}). Bottom: enlarged view of the surface, stretched vertically.}\label{fig:rta}\end{figure}
+\textbf{What the plot shows:}
+\begin{itemize}
+\item \textbf{The junction has a step.} On both sides of each gate, the purple line is shallow under the spacer and deeper outside it. The shallow part is the LDD and the deep part is the source or drain. This is the shape that the spacers were made for.
+\item \textbf{The source/drain areas.} The p$^+$ regions are redder than the n$^+$ regions, because their dose and peak doping are higher.
+\item \textbf{The channels.} The green layers under the gates are the threshold implants. They still separate the source from the drain.
+\item \textbf{The leakage path is closed.} In Figure~\ref{fig:vt}, a thin junction line followed the oxide above the channel stop. It has disappeared, so p-type silicon now separates the n-well from the NMOS drain.
+\item \textbf{The n-well.} Its junction is still at about 2.3\um, because 20\,s is too short to move a deep junction.
+\end{itemize}
+\begin{table}[H]\centering\small\caption{Junction depths after the anneal}\label{tab:xjsd}
+\begin{tabular}{lccc}\toprule
+Junction & Target (\um) & Athena (\um) & Error\\\midrule
+p$^+$ source/drain & 0.25 & 0.236 & $-5.5\%$\\
+n$^+$ source/drain & 0.20 & 0.179 & $-10.5\%$\\\bottomrule
+\end{tabular}\end{table}
+
+\paragraph{Threshold voltage.} All the heating that affects the channel is now finished, so this is the first point where the threshold voltage can be extracted with its final doping.
+\begin{table}[H]\centering\small\caption{Syntax of the threshold voltage extraction}\label{tab:vtsyntax}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X}\toprule
+Word & Meaning\\\midrule
+\texttt{name="vtn\_1d"} & Name of the result in the output list\\
+\texttt{1dvt} & One-dimensional threshold voltage. Athena takes one vertical line through the gate, the oxide and the silicon\\
+\texttt{ntype}, \texttt{ptype} & Type of transistor: NMOS or PMOS\\
+\texttt{vb=0.0} & Body voltage. Zero means no body effect\\
+\texttt{qss=1e10} & Fixed oxide charge in cm$^{-2}$. It shifts the threshold by only $qQ_{ss}/C_{ox}=6$\,mV\\
+\texttt{workfunc=5.25} & Work function of the p$^+$ gate in eV\\
+\texttt{x.val} & Position of the line: 4.15 and 1.35\um{} are the centers of the two gates\\\bottomrule
+\end{tabularx}\end{table}
+\textbf{Why does only the PMOS line have \texttt{workfunc}?} Without it, the PMOS result was $-1.90$\,V. The difference of about 1.1\,V is the difference between an n$^+$ and a p$^+$ gate, so the extraction had assumed an n$^+$ gate. This assumption is correct for the NMOS. For the PMOS, the work function of p$^+$ polysilicon must be given: $4.17+1.08=5.25$\,eV, which is the electron affinity plus the band gap of silicon.
+\begin{figure}[H]\centering\includegraphics[width=0.55\linewidth]{vt_extract.png}
+\caption{Extracted 1D threshold voltages, in V.}\label{fig:vtext}\end{figure}
+
+\paragraph{Are the threshold voltages acceptable?} The project requires $\pm10\%$ for \Leff, $t_{ox}$ and $x_j$, and it gives no limit for the threshold voltage. We therefore compare our values with the targets and with \textbf{measured} wafers of a commercial 0.5\um{} process, AMI C5, which has a 140\,\AA{} gate oxide \cite{mosis}. The 1D value describes a very long channel, so it is compared with their long transistor ($50/50$\um). The Atlas value describes the real transistor, so it is compared with their short one ($20/0.6$\um).
+\begin{table}[H]\centering\small\caption{Threshold voltages compared}\label{tab:vtcomp}
+\begin{tabular}{lcc}\toprule
+ & NMOS (V) & PMOS (V)\\\midrule
+Target & $+0.70$ & $-0.79$\\
+Equation (Phase 2) & $+0.715$ & $-0.739$\\
+\textbf{Athena, 1D} & $\mathbf{+0.798}$ ($+14.0\%$) & $\mathbf{-0.823}$ ($+4.1\%$)\\
+Atlas, full 2D transistor & $+0.713$ ($+1.8\%$) & $-0.713$ ($-9.8\%$)\\\midrule
+C5 measured, long channel & $+0.72$ & $-0.96$\\
+C5 measured, short channel & $+0.70$ & $-0.92$\\\bottomrule
+\end{tabular}\\[3pt]
+{\footnotesize Percentages are the change in magnitude against the target.}\end{table}
+\fig{src_mosis}{Measured parameters of the AMI C5 0.5\um{} process, run T85R. LARGE is the long transistor and SHORT is the $20/0.6$\um{} transistor. Reproduced from \cite{mosis}.}{fig:mosis}{0.75}
+\begin{itemize}
+\item \textbf{NMOS.} In the real transistor, our 0.713\,V is almost equal to the target and only 0.01\,V from the measured short transistor. The 1D value is 0.10\,V above the target and 0.08\,V above the measured long transistor.
+\item \textbf{PMOS.} The 1D value is 0.03\,V from the target. In magnitude, both of our values are lower than the measured ones, by about 0.14 and 0.21\,V, because our target was also lower than the value of this process.
+\item \textbf{The same trend.} In the measured wafers, the threshold magnitude is also lower for the short transistor than for the long one.
+\item \textbf{For a 3.3\,V supply, both values are suitable.} They are high enough to keep the leakage low and well below $V_{DD}$, so the transistors turn on strongly.
+\end{itemize}
+\textbf{Why is the 1D value higher than the 2D value?} The 1D method sees only a vertical line, so it assumes a very long channel in which the gate alone controls all the depletion charge. In the real device, with \Leff{} of about 0.43--0.44\um, the source and drain control part of this charge. The gate has less charge to balance, so the threshold is lower (\emph{short-channel effect}). The two programs also define the threshold in different ways. The 1D value is a check of the vertical doping, and the 2D value in Section~\ref{sec:atlas} describes the actual transistor.
+
+\subsection{Crystal or amorphous implant model}
+All implants use the \texttt{crystal} model, which includes \textbf{channeling}: some ions travel deeper between rows of atoms and leave a long tail. The \texttt{amorph} model removes this tail and is closer to the Gaussian used in Phase 2.
+
+Our TA suggested \texttt{amorph} as a way to avoid channeling. We kept \texttt{crystal} because the wafer is crystalline, and because we had found deep junctions harder to reach with \texttt{amorph} in an earlier lab. Channeling was limited with a 7$^\circ$ tilt and a thin surface oxide on most implants.
+
+\subsection{Dielectric, contacts and metal}
+\paragraph{Interlayer dielectric (ILD).} The transistors are finished, but they are not connected. The next layers make the connections. The first one is an insulator: a 0.40\um{} oxide that covers the whole structure. It is called \emph{interlayer} because it lies between the transistors and the metal.
+\begin{figure}[H]\centering\includegraphics[width=0.6\linewidth]{ild_code.png}
+\caption{Athena code for the ILD deposition.}\label{fig:ildcode}\end{figure}
+
+\textbf{Why is it needed?} The aluminum is deposited over the whole wafer. Without an insulator, it would touch the gates, the sources and the drains at the same time and connect them all together. The ILD isolates the metal from the devices below it \cite{ildiso}. The metal then touches the silicon and the gates only through the contact windows, which are opened in the next step.
+\fig{src_ild}{ILD in a conventional structure. (2) substrate, (6) contact plugs, (7) metal lines, (10) ILD, (14) source/drain, (16) gates, (18) gate spacers. Reproduced from \cite{ildfig}, FIG.\ 1.}{fig:srcild}{0.8}
+The figure shows two transistors side by side, as in our structure. The ILD (10) fills all the space around them. The metal lines (7) lie on top and reach the source, the gate and the drain only through the contacts (6). The gate contacts are shorter than the source and drain contacts, as in our structure.
+
+It has three other functions:
+\begin{itemize}
+\item \textbf{Low parasitic capacitance.} Metal, oxide and silicon form a capacitor, which slows the circuit. A thick oxide keeps it small:
+\[
+C_{ILD}=\frac{\varepsilon_{ox}}{t_{ILD}}=\frac{3.453\times10^{-13}}{0.40\times10^{-4}}=8.6\times10^{-9}\ \mathrm{F/cm^2}
+\]
+This is about 30 times lower than the gate oxide capacitance.
+\item \textbf{Low electric field.} With 3.3\,V across 0.40\um, the field is only 0.08\,MV/cm, far below the breakdown field of SiO$_2$.
+\item \textbf{Protection.} It covers the gates, the spacers and the junctions during the metal steps.
+\end{itemize}
+
+\textbf{Why \texttt{deposit} and not oxidation?} Growing 0.40\um{} of oxide would consume about 0.18\um{} of silicon, which is almost the full depth of the source and drain. It would also consume the gates and need a long time at high temperature, which would move all the junctions. A deposited oxide adds material on top at a low temperature and leaves the transistor unchanged.
+
+\textbf{Why 0.40\um?} It is a compromise. A thinner layer gives more capacitance and may not cover the gate edges well. A thicker layer gives deeper contact windows, which are harder to etch and to fill with metal.
+
+\begin{figure}[H]\centering\includegraphics[width=0.92\linewidth]{ild.png}\\[4pt]
+\includegraphics[width=0.92\linewidth]{ild_zoom.png}
+\caption{Structure after the ILD deposition (\texttt{25.ILDDeposition.str}). Bottom: enlarged view of the surface, stretched vertically.}\label{fig:ild}\end{figure}
+\textbf{What the plot shows:}
+\begin{itemize}
+\item \textbf{Everything is covered.} The top of the oxide is at $y\approx-0.72$\um{} and the top of the PMOS gate at $y\approx-0.32$\um, so the layer is 0.40\um{} thick there, as designed.
+\item \textbf{Where are the spacers?} They are still there. The spacers, the field oxide and the ILD are all SiO$_2$, so TonyPlot draws them as one blue region without borders.
+\item \textbf{The surface is wavy.} The deposition is conformal, so it copies the shape below: high above the gates and the field oxide. The small valleys near $x=0.66$, 2.05, 3.45 and 4.85\um{} are the places where the film growing from the gate side meets the film growing from the field oxide.
+\item \textbf{The depth to the silicon is larger.} Above the source and drain, the oxide is about 0.65--0.7\um{} thick vertically, because the area between the gate and the field oxide is narrow and fills from both sides. The source and drain windows must therefore be etched deeper than the gate windows.
+\end{itemize}
+\textbf{In a real process,} the ILD is often a doped glass such as BPSG, and its surface is polished flat before the metal \cite{ildflat}. A flat surface makes the lithography and the metal lines more reliable. We did not include this step, because the simulation does not need it.
+
+\paragraph{Contact windows.} The ILD now isolates everything, so no current can enter the transistors. Small windows are etched through it exactly where the metal has to touch. Each transistor needs three: source, gate and drain. This gives six windows in total.
+\begin{figure}[H]\centering\includegraphics[width=0.42\linewidth]{contact_code.png}
+\caption{Athena code for the six contact windows.}\label{fig:ctcode}\end{figure}
+Each window is a box of four points, as in the polysilicon etches. Only \texttt{oxide} is named, so the silicon and the gates are not etched.
+\begin{table}[H]\centering\small\caption{The six contact windows}\label{tab:contacts}
+\begin{tabular}{lcccc}\toprule
+Window & $x$ from--to (\um) & Width (\um) & Bottom of the box, $y$ (\um) & Terminal\\\midrule
+PMOS source & 0.72--0.92 & 0.20 & $0.50$ & $V_{DD}$\\
+PMOS gate & 1.25--1.45 & 0.20 & $-0.15$ & $V_{in}$\\
+PMOS drain & 1.78--1.98 & 0.20 & $0.50$ & $V_{out}$\\
+NMOS drain & 3.52--3.72 & 0.20 & $0.50$ & $V_{out}$\\
+NMOS gate & 4.05--4.25 & 0.20 & $-0.15$ & $V_{in}$\\
+NMOS source & 4.58--4.78 & 0.20 & $0.50$ & GND\\\bottomrule
+\end{tabular}\end{table}
+
+\textbf{Why two different depths?} This is the key point of the step.
+\begin{itemize}
+\item \textbf{Source and drain, $y=0.50$.} The silicon surface is at about $y=0$. The box goes deeper than the surface to be sure that all the oxide is removed, including the thin gate oxide that still covers the source and drain. This is safe, because the silicon is not etched.
+\item \textbf{Gates, $y=-0.15$.} The top of the poly is at about $-0.32$\um{} (PMOS) and $-0.35$\um{} (NMOS), and the gate oxide is at about $y=0$. The box must reach the poly but stay above the gate oxide, and $-0.15$ is between them.
+\end{itemize}
+\textbf{What would happen with $y=0.50$ at the gates?} The etch in Athena is geometric. It removes all the oxide inside the box, even below the poly. The gate oxide under the window would disappear, and the gate would no longer be isolated from the channel. In a real etch, the poly protects the oxide below it, so this danger exists only in the simulation.
+
+\textbf{Why these positions?} The gate windows are centered on the gates, with 0.15\um{} of poly left on each side. The source and drain windows lie between the spacer and the field oxide, 0.06\um{} from the outer spacer edge. If a window touched the gate, the metal would connect the gate to the source or drain and the transistor would fail \cite{ctshort}.
+
+\begin{figure}[H]\centering\includegraphics[width=0.92\linewidth]{contact.png}\\[4pt]
+\includegraphics[width=0.92\linewidth]{contact_zoom.png}
+\caption{Structure after opening the contact windows (\texttt{26.ContactOpening.str}). Bottom: enlarged view of the surface, stretched vertically.}\label{fig:contact}\end{figure}
+\textbf{What the plot shows:}
+\begin{itemize}
+\item \textbf{Six open windows.} Four reach the silicon and two reach the top of the gates.
+\item \textbf{The gate windows are shallower.} They stop at the poly, so the gates keep their shape.
+\item \textbf{Oxide remains on both sides of each gate.} It isolates the gate from the metal that will fill the source and drain windows.
+\item \textbf{The central field oxide is still covered.} The $V_{out}$ metal will cross above it without touching the silicon.
+\end{itemize}
+
+\textbf{Differences from a real process:}
+\begin{itemize}
+\item All windows are normally opened together with one mask. Here they are separate commands, but the result is the same.
+\item The windows are 0.20\um{} wide, because only about 0.4\um{} of silicon is available on each side of the gate. The commercial C5 process uses 0.5\um{} contacts \cite{cfive}, so a real layout would need wider source and drain areas.
+\item The gate contact is often placed on the poly line above the field oxide \cite{ctshort}, away from the channel. Our structure is a 2D section, so it is placed directly on the gate.
+\end{itemize}
+
+\paragraph{Aluminum metal.} The windows are open, but the transistors are still two separate devices. The metal does two jobs: it brings the voltages in through the windows, and it \textbf{connects the two transistors into an inverter}.
+\begin{figure}[H]\centering\includegraphics[width=0.5\linewidth]{metal_code.png}
+\caption{Athena code for the aluminum deposition and patterning.}\label{fig:metalcode}\end{figure}
+
+\textbf{The key idea.} The deposition covers the whole wafer with 0.50\um{} of aluminum and fills all six windows. At this moment, everything is short-circuited: $V_{DD}$, $V_{in}$, $V_{out}$ and GND are one piece of metal. The patterning then cuts the metal into five separate strips.
+\begin{table}[H]\centering\small\caption{The five aluminum strips after patterning}\label{tab:strips}
+\begin{tabular}{lcll}\toprule
+Strip & $x$ from--to (\um) & Terminal & Connected to\\\midrule
+1 & 0.45--0.98 & $V_{DD}$ & PMOS source\\
+2 & 1.15--1.55 & $V_{in}$ & PMOS gate\\
+3 & 1.72--3.78 & $V_{out}$ & \textbf{PMOS drain and NMOS drain}\\
+4 & 3.95--4.35 & $V_{in}$ & NMOS gate\\
+5 & 4.52--5.05 & GND & NMOS source\\\bottomrule
+\end{tabular}\end{table}
+\textbf{The strip $V_{out}$ is the most important one.} It is deliberately \emph{not} cut between 1.72 and 3.78\um. It crosses above the central field oxide and joins the two drains, and this connection is what makes the two transistors an inverter. The two $V_{in}$ strips do not touch in this 2D section. In a real layout they are joined in the third dimension, and in the simulation they are joined by giving them the same electrode name.
+
+\textbf{Why four boxes and two side cuts?} The commands \texttt{left} and \texttt{right} remove the metal at the two edges of the die. The four boxes cut the gaps between neighboring strips. Each gap is 0.17\um{} wide and lies above the ILD beside a gate. The boxes reach down to $y=10$, which is safe because only \texttt{aluminum} is etched.
+
+\paragraph{Why aluminum?}
+\begin{itemize}
+\item \textbf{Low resistance.} With a resistivity of about 2.7\,$\mu\Omega\,$cm, our 0.50\um{} film has a sheet resistance of
+\[
+R_s=\frac{\rho}{t}=\frac{2.7\times10^{-6}}{0.50\times10^{-4}}\approx0.05\ \Omega/\square
+\]
+This is more than 2000 times lower than our source and drain (115 and 200\,$\Omega/\square$).
+\item \textbf{Good adhesion to oxide.} The strips lie on SiO$_2$, and aluminum sticks to dielectrics very well \cite{saral}.
+\item \textbf{Easy to process.} It is easy to deposit and can be patterned by dry etching, and it does not contaminate the silicon \cite{saral}. Copper has a lower resistivity, but it diffuses into silicon and needs a barrier.
+\item \textbf{One metal contacts both types.} On p-type silicon, aluminum forms an ohmic contact. On n-type silicon it can form a diode, but on n$^+$ silicon the barrier is so thin that carriers tunnel through it \cite{berkmet}. This is another reason for the high doping of our source and drain, which is above 6\p{19}\cc{} at the surface.
+\end{itemize}
+\fig{src_alcontact}{Aluminum contacts to silicon: (a) ohmic contact, (b) rectifying (Schottky) contact, (c) tunneling contact. Reproduced from \cite{mks}, Figure 3.}{fig:alcontact}{0.72}
+\textbf{How to read the figure:} the lower row shows the current $I$ against the voltage $V$ for each contact.
+\begin{itemize}
+\item \textbf{(a) Aluminum on p or p$^+$ silicon.} The curve is a straight line, so the contact behaves like a small resistor. This is our \textbf{PMOS} source and drain.
+\item \textbf{(b) Aluminum on lightly doped n silicon.} Almost no current flows for negative voltage. The contact is a diode and must be avoided.
+\item \textbf{(c) Aluminum on n$^+$ silicon.} The current flows easily in both directions, because the carriers tunnel through the thin barrier. This is our \textbf{NMOS} source and drain.
+\end{itemize}
+The difference between (b) and (c) is only the doping. Without the n$^+$ implant, the metal would touch the lightly doped LDD, and the NMOS contacts would be poor.
+
+\textbf{Why is the metal the last step?} Aluminum cannot survive high temperature, and the project limits all steps after the metal to 450\,$^\circ$C. Our last hot step, the 1000\,$^\circ$C anneal, comes before it.
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{metal.png}\\[4pt]
+\includegraphics[width=\linewidth]{metal_zoom.png}
+\caption{Left: after the aluminum deposition (\texttt{27.AluminumDeposition.str}). Right: after the patterning (\texttt{28.AluminumPatterning.str}). Bottom: enlarged view of the surface, stretched vertically.}\label{fig:metal}\end{figure}
+\textbf{What the plots show:}
+\begin{itemize}
+\item \textbf{Left.} One continuous metal layer. It fills the windows and touches the silicon in four places and the gates in two.
+\item \textbf{Right.} Five separate strips. The oxide is visible in the four gaps, so there is no short circuit between neighboring terminals.
+\item \textbf{The long strip in the middle} is $V_{out}$. Below it, the ILD and the field oxide together are about 0.85\um{} thick, so it does not influence the silicon under it.
+\end{itemize}
+
+\textbf{Limitations of this simple metal:}
+\begin{itemize}
+\item \textbf{Spiking.} Silicon dissolves into hot aluminum, and the aluminum can enter the silicon and pierce a shallow junction. Pure aluminum is not recommended for junctions shallower than 2--3\um{} \cite{sarcon}, and ours are only about 0.2\um. A real process would add a barrier such as Ti/TiN; the C5 process uses a TiN/AlCu/TiN stack \cite{cfive}. Athena does not simulate spiking here.
+\item \textbf{Filling narrow windows.} The deposition in Athena is ideally conformal, so the windows are filled completely. In reality, windows that are 0.20\um{} wide and about 0.65\um{} deep are difficult to fill with aluminum.
+\item \textbf{Electromigration.} At high current, the electrons slowly move aluminum atoms and can break a line \cite{saral}. A small amount of copper in the aluminum reduces this effect.
+\end{itemize}
+
+\paragraph{Electrodes: the last step.} The structure is physically complete. Athena knows its shapes, but it does not know which piece of metal is $V_{DD}$ or GND. The \texttt{electrode} command gives each terminal a name, so that Atlas can later apply a voltage to it. It adds no material and changes nothing in the device.
+\begin{figure}[H]\centering\includegraphics[width=0.45\linewidth]{electrode_code.png}
+\caption{Athena code for the electrodes and the final structure file.}\label{fig:elcode}\end{figure}
+\begin{itemize}
+\item \textbf{Why is only $x$ given?} Without a $y$ value, Athena takes the top of the structure at this $x$, and the \emph{whole} connected region of that material becomes the electrode \cite{athena}. One point on each strip is therefore enough. All five $x$ values lie on aluminum (compare with Table~\ref{tab:strips}).
+\item \textbf{Why is \texttt{vin} used twice?} The two gate strips are separate pieces of metal. With the same name, Atlas treats them as one terminal and gives them the same voltage, as in a real inverter.
+\item \textbf{Why is \texttt{vout} given only once?} The two drains are already joined by the same aluminum strip, so one point names both.
+\item \textbf{What is \texttt{substrate backside}?} It places a flat contact on the bottom of the wafer. It grounds the p$^+$ substrate and, through it, the p-well, which is the body of the NMOS.
+\end{itemize}
+\textbf{If the electrodes were missing,} Atlas could not apply any voltage. If a point were placed on oxide by mistake, the wrong region would be named. A correct name is also not enough: the metal must really touch the device. In one of our earlier runs, the PMOS gate metal had a name but no contact window under it, so the gate was floating (Section~\ref{sec:extract0}).
+
+\begin{figure}[H]\centering\includegraphics[width=0.95\linewidth]{final_structure.png}\\[4pt]
+\includegraphics[width=0.95\linewidth]{final_zoom.png}
+\caption{Final CMOS inverter structure (\texttt{29.FinalCMOS.str}). The thin purple lines are the p-n junctions. Bottom: enlarged view of the surface, stretched vertically, without the junctions.}\label{fig:final}\end{figure}
+\textbf{The complete inverter.} From left to right, the aluminum strips are $V_{DD}$, $V_{in}$, $V_{out}$, $V_{in}$ and GND. The PMOS is on the left in the n-well, and the NMOS is on the right in the p-well. It works as follows:
+\begin{table}[H]\centering\small\caption{Operation of the inverter}
+\begin{tabular}{lllll}\toprule
+$V_{in}$ & PMOS & NMOS & $V_{out}$ is connected to & $V_{out}$\\\midrule
+0\,V & On & Off & $V_{DD}$, through the PMOS & 3.3\,V\\
+3.3\,V & Off & On & GND, through the NMOS & 0\,V\\\bottomrule
+\end{tabular}\end{table}
+In both states, one transistor is off, so there is no direct path from $V_{DD}$ to GND. The electrical results in Section~\ref{sec:atlas} confirm this behavior.
+
+\textbf{What is missing compared with a real inverter?} The n-well must be connected to $V_{DD}$ and the substrate to GND. This is normally done with small, heavily doped contacts called \emph{taps} \cite{taps}.
+The assigned structure has no taps. The substrate is grounded from the backside, and the n-well is connected to $V_{DD}$ by an extra edge contact in Atlas.
+
+With this step, the process simulation is complete: 30 saved structures (files 1 to 29, plus \texttt{09b} for the channel stop), from the bare wafer to a CMOS inverter.
+
+%======================================================================
+\section{Extracted results}\label{sec:results}
+The process is complete, so the final device can now be measured. The \texttt{extract} statements at the end of the deck read the numbers directly from the simulated structure. Table~\ref{tab:res} compares them with the targets, and the rest of this section explains how each group was measured and what it means.
+
+\begin{table}[H]\centering\caption{Final Athena results compared with the targets}\label{tab:res}
+\begin{tabular}{lccc}\toprule
+Parameter & Target & Athena & Error\\\midrule
+Gate oxide, PMOS / NMOS (\AA) & 139 & 134.1 / 134.0 & $-3.5$ / $-3.6$\%\\
+Field oxide (\AA) & 5000 & 5001 & 0.0\%\\
+$d_{\mathrm{Ratio}}$ & 0.44 & 0.435 & $-1.2$\%\\
+\Leff{} PMOS (\um) & 0.40 & 0.444 & $+11.1$\%\\
+\Leff{} NMOS (\um) & 0.40 & 0.429 & $+7.2$\%\\
+Well depth, n / p (\um) & 2.2 & 2.27 / 2.06 & $+3.2$ / $-6.4$\%\\
+p$^+$ source/drain depth (\um) & 0.25 & 0.236 & $-5.5$\%\\
+n$^+$ source/drain depth (\um) & 0.20 & 0.179 & $-10.5$\%\\
+LDD depth, PMOS / NMOS (\um) & 0.10 / 0.08 & 0.113 / 0.069 & $+12.6$ / $-13.6$\%\\
+Well surface doping, n / p (10$^{16}$\cc) & 4 & 3.47 / 3.50 & $-13.2$ / $-12.6$\%\\
+PMOS channel surface (10$^{17}$\cc) & 1.70 & 1.70 & $+0.1$\%\\
+NMOS channel surface (10$^{17}$\cc) & 1.62 & 1.13 & $-30.4$\%\\
+Peak doping, p$^+$ / n$^+$ (10$^{20}$\cc) & 1 & 1.42 / 0.88 & $+42$ / $-11.6$\%\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[H]\centering
+\begin{minipage}[t]{0.44\linewidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{values1.png}\end{minipage}\hfill
+\begin{minipage}[t]{0.44\linewidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{values2.png}\end{minipage}
+\caption{Values returned by the \texttt{extract} statements of the final run. Lengths are in \um, concentrations in cm$^{-3}$ and sheet resistances in $\Omega/\square$.}\label{fig:values}\end{figure}
+
+\paragraph{How to read an extract statement.} Every statement draws one straight line through the structure and measures something along it. The words mean \cite{extractman}:
+\begin{table}[H]\centering\small\caption{Main words used in the \texttt{extract} statements}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X}\toprule
+Word & Meaning\\\midrule
+\texttt{x.val} & Vertical line at this $x$. Used for depths, doping and sheet resistance.\\
+\texttt{y.val} & Horizontal line at this $y$. Used for the channel length.\\
+\texttt{mat.occno} & Which piece of the material along the line: the first, the second, \ldots\\
+\texttt{junc.occno} & Which p-n junction inside that piece\\
+\texttt{region.occno} & Which p or n layer inside that piece\\
+\texttt{surf.conc} / \texttt{max.conc} & Concentration at the surface / highest concentration along the line\\
+\texttt{2d.max.conc} & Highest concentration inside a box\\\bottomrule
+\end{tabularx}\end{table}
+
+\paragraph{Effective channel length.} The gate is 0.50\um{} long, but the LDD regions spread under both of its edges. The channel is only the part left between the two junctions.
+\begin{figure}[H]\centering\includegraphics[width=0.92\linewidth]{extract_leff.png}\caption{Extraction of the effective channel length, with a second method as a check.}\label{fig:exleff}\end{figure}
+\textbf{How is it measured?} A horizontal line is drawn at $y=0.025$\um, just below the gate oxide. It crosses one junction at each side of the channel, and the distance between them is the length:
+\begin{align*}
+L_{\mathrm{eff,PMOS}}&=0.7947-0.3502=0.444\ \mu\mathrm{m}\\
+L_{\mathrm{eff,NMOS}}&=0.7878-0.3588=0.429\ \mu\mathrm{m}
+\end{align*}
+\textbf{Why is \texttt{Xp\_left} 0.35 when the gate starts at $x=1.10$?} The numbers are consistent with a distance measured from the start of that piece of silicon, not from the wafer edge. If the junctions are symmetrical under the gate, the PMOS piece starts at about $x=0.78$\um, where the aluminum of the source contact ends at this depth (Figure~\ref{fig:c5}). The starting point cancels in the subtraction, so \Leff{} is not affected.
+
+\textbf{How far does each LDD reach under the gate?} Half of the missing length is on each side:
+\[
+\frac{0.500-0.444}{2}=0.028\ \mu\mathrm{m}\ \text{(PMOS)},\qquad \frac{0.500-0.429}{2}=0.036\ \mu\mathrm{m}\ \text{(NMOS)}
+\]
+
+\textbf{Why was it measured twice?} The first method asks Athena for the junction. The second method finds it independently: it divides the two dopant concentrations and looks for the points where the ratio is 1, which is the definition of a junction.
+\begin{table}[H]\centering\caption{Two methods for the channel length}\label{tab:leff2}
+\begin{tabular}{lccc}\toprule
+Transistor & From the junctions & From the ratio & Difference\\\midrule
+PMOS & 0.4445\um & 0.4415\um & 3.0\,nm\\
+NMOS & 0.4289\um & 0.4255\um & 3.4\,nm\\\bottomrule
+\end{tabular}\end{table}
+The methods differ by less than 1\%, and by much less than the 12\,nm mesh spacing, so the result is reliable.
+
+\textbf{Is this really the ``effective'' length?} The project asks for the metallurgical length, which is the distance between the junctions. In the literature this is called $L_{met}$, while \Leff{} is an electrical length obtained from current measurements \cite{zhou}. The two are close, but they are not the same quantity. In this report, \Leff{} means the distance between the junctions.
+\fig{src_lmet}{Drawn, gate, metallurgical and effective lengths of an LDD transistor. Reproduced from \cite{zhou}, Fig. 2. In our device, $L_g=0.50$\um{} and $L_{met}$ is the length that we extract.}{fig:lmet}{0.7}
+
+\paragraph{Junction depths.} Each depth uses a vertical line through the region of interest.
+\begin{figure}[H]\centering\includegraphics[width=0.92\linewidth]{extract_xj.png}\caption{Extraction of the junction depths.}\label{fig:exxj}\end{figure}
+\begin{itemize}
+\item \textbf{Why these $x$ positions?} $x=0.80$ and 4.70\um{} cross the deep source/drain. $x=1.05$ and 4.45\um{} are under the spacers, where only the LDD is present.
+\item \textbf{Why \texttt{junc.occno=2} for the n-well?} The line at $x=0.80$\um{} crosses two junctions. The first is between the p$^+$ source and the n-well, and the second is the bottom of the n-well.
+\item \textbf{Why is the p-well measured differently?} The p-well, the epitaxial layer and the substrate are all p-type, so there is no junction at the bottom of the p-well. We define its depth as the point where boron falls to 3\p{15}\cc, three times the epitaxial doping. This level is our choice, and another level would give a slightly different depth.
+\end{itemize}
+\textbf{What do the depths show?} The order is correct: the LDD is shallower than the source/drain, and both are far above the bottom of the well (2.27 and 2.06\um). The LDD junctions are also deeper than just after their implants (0.096 and 0.063\um), because the anneal moved them.
+
+\paragraph{Doping concentrations.} The surface value matters for the threshold voltage and the contacts. The peak value shows where most of the dopant is.
+\begin{figure}[H]\centering\includegraphics[width=0.92\linewidth]{extract_doping.png}\caption{Extraction of the channel and field doping.}\label{fig:exdop}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.85\linewidth]{extract_sd.png}\caption{Extraction of the source/drain doping.}\label{fig:exsd}\end{figure}
+\begin{table}[H]\centering\caption{Surface and peak doping of the final device}
+\begin{tabular}{lccl}\toprule
+Region & Surface (cm$^{-3}$) & Peak (cm$^{-3}$) & Main dopant\\\midrule
+PMOS channel & 1.70\p{17} & 1.93\p{17} & Phosphorus\\
+NMOS channel & 1.13\p{17} & 2.30\p{17} & Boron\\
+p$^+$ source/drain & 1.07\p{20} & 1.42\p{20} & Boron\\
+n$^+$ source/drain & 6.03\p{19} & 8.84\p{19} & Arsenic\\\bottomrule
+\end{tabular}\end{table}
+\begin{itemize}
+\item \textbf{Why is the peak higher than the surface?} Implanted ions stop below the surface, so the maximum is inside the silicon.
+\item \textbf{Why is the difference larger in the NMOS channel?} Its surface is about half of its peak, while the PMOS surface is close to its peak. This agrees with segregation: boron moves into the oxide and leaves the surface, while phosphorus stays in the silicon \cite{hollauer}. It also explains why the NMOS surface is 30\% below its target. The threshold voltage depends on all the charge in the depletion region, not only on the surface, and the 2D value in Section~\ref{sec:atlas} is still close to its target.
+\item \textbf{Why ``Net Doping'' in some lines?} Net doping is the difference between donors and acceptors, and it is what the device responds to. A single dopant is used when we want the peak of that dopant alone.
+\item \textbf{Why is the p$^+$ peak 42\% above its target?} The value of 1\p{20}\cc{} was only an estimate of the level needed. More doping lowers the resistance, and the project sets no tolerance for it.
+\item \textbf{What are the two field values?} They are taken under the field oxide, at $x=3.05$\um. The boron concentration there, 9.97\p{16}\cc, is twice that of phosphorus, 4.89\p{16}\cc. The surface is therefore p-type, as the channel stop requires.
+\end{itemize}
+
+\paragraph{Sheet resistance.} Sheet resistance is the resistance of a square piece of a layer. It is the same for a square of any size, so the resistance of a region is $R=R_s\,(L/W)$. It depends on all the carriers in the layer \cite{mitrs}:
+\[
+R_s=\frac{1}{q\displaystyle\int_0^{x_j}\mu(x)\,N(x)\,dx}
+\]
+More doping, a deeper junction or a higher mobility all lower it.
+\begin{figure}[H]\centering\includegraphics[width=0.85\linewidth]{extract_rs.png}\caption{Extraction of the sheet resistances.}\label{fig:exrs}\end{figure}
+\begin{table}[H]\centering\small\caption{Sheet resistance, compared with a measured 0.5\um{} process \cite{mosis}}\label{tab:rs}
+\begin{tabular}{lccc}\toprule
+Region & Line & Athena ($\Omega/\square$) & Measured, run T85R ($\Omega/\square$)\\\midrule
+p$^+$ source/drain & $x=0.80$\um & 114.9 & 109.5\\
+n$^+$ source/drain & $x=4.70$\um & 199.7 & 85.0\\
+n-well under the gate & $x=1.35$\um & 1210 & 807\\
+p-well under the gate, with substrate & $x=4.15$\um & 42.6 & --\\
+PMOS channel, $V_G=-3.3$\,V & $x=1.35$\um & 34\,596 & --\\
+NMOS channel, $V_G=+3.3$\,V & $x=4.15$\um & 4230 & --\\\bottomrule
+\end{tabular}\end{table}
+\begin{itemize}
+\item \textbf{p$^+$ source/drain:} only 5\% above the measured process.
+\item \textbf{n$^+$ source/drain:} 2.3 times the measured value. Electrons move faster than holes, so n$^+$ is normally the lower one. Here the arsenic dose (3.5\p{14}\cs) is about four times smaller than the BF$_2$ dose (1.5\p{15}\cs), and the junction is shallower. The layer has fewer carriers and therefore a higher resistance.
+\item \textbf{p-well, 42.6\,$\Omega/\square$:} this value is misleading. There is no junction below the p-well, so the extraction counts the whole p-type stack down to the bottom, and the heavily doped substrate carries most of the current.
+\item \textbf{Channels:} without a gate voltage there is no channel. The \texttt{extract start \ldots{} bias} line applies $\pm3.3$\,V to the polysilicon, and \texttt{extract done} measures the inversion layer that forms. Its resistance is high because the layer is extremely thin.
+\end{itemize}
+\textbf{Is the PMOS channel value correct?} It is 8 times the NMOS value, which is more than expected from the lower mobility of holes: in the measured process, the low-field mobilities are 478 and 152\,cm$^2$/V\,s, a ratio of only 3 (Figure~\ref{fig:mosis}). We can check it with the inversion charge, $Q\approx C_{ox}(|V_G|-|V_t|)$ and $R_s=1/(\mu Q)$, where $C_{ox}=2.58\times10^{-7}$\,F/cm$^2$:
+\begin{table}[H]\centering\small\caption{Mobility needed to explain each channel resistance}
+\begin{tabular}{lccc}\toprule
+Case & $|V_t|$ (V) & $Q$ (C/cm$^2$) & Mobility (cm$^2$/V\,s)\\\midrule
+NMOS & 0.80 & 6.45\p{-7} & 367\\
+PMOS, p$^+$ gate (our device) & 0.82 & 6.38\p{-7} & 45\\
+PMOS, n$^+$ gate & 1.90 & 3.61\p{-7} & 80\\\bottomrule
+\end{tabular}\end{table}
+The result fits better if the extraction assumed an n$^+$ gate, as it did for the threshold voltage (Section~\ref{sec:extract}). There is then less charge in the channel. With our p$^+$ gate and the same mobility of 80\,cm$^2$/V\,s, the resistance would be about 20\,k$\Omega/\square$. We therefore treat 34\,596\,$\Omega/\square$ as an upper estimate. The code is not changed, and the electrical results come from Atlas, not from this number.
+
+\subsection{Discussion of the \texorpdfstring{$\pm10\%$}{10 percent} tolerance}
+The gate oxide, NMOS \Leff{} and p$^+$ depth are within $\pm10\%$. Two values fall slightly outside:
+\begin{itemize}
+\item \textbf{PMOS \Leff} is about 4\,nm above the 0.44\um{} limit. The LDD spreads less under the gate than the 0.05\um{} per side assumed in Phase 2: about 0.028\um{} per side.
+\item \textbf{n$^+$ depth} is about 1\,nm below the 0.18\um{} limit. Arsenic diffuses very little during a 20\,s anneal, so the junction stays close to its as-implanted depth.
+\end{itemize}
+Both differences are smaller than the 12\,nm mesh spacing at the gate edges. The physical gate length, $L_g=0.50$\um, meets its target exactly because it is set by the mask.
+
+%======================================================================
+\section{Diagnostic plots}
+These plots show the inside of the final device. The final cross-section is in Figure~\ref{fig:final}.
+
+\paragraph{Net doping.} Figure~\ref{fig:dop} shows the absolute net doping, so the color gives the amount but not the type. The type changes at the thin purple junction lines.
+\fig{net_doping_final}{Net doping and p-n junctions of the final structure.}{fig:dop}{0.95}
+\begin{itemize}
+\item \textbf{Source/drain (red, near the surface).} There is one region at each side of each gate. The shallow step next to the gate is the LDD, and the deeper part is the source/drain.
+\item \textbf{Channels.} The doping under each gate is lower than in the source/drain, so each channel is a gap between two junctions.
+\item \textbf{Wells.} The doping is highest near the surface and falls with depth. The long junction line on the left is the bottom of the n-well, at about 2.3\um. It turns upward at the middle of the die, where the two wells meet.
+\item \textbf{Field oxide.} The well junction ends at the center of the field oxide and does not reach the NMOS drain, so the channel stop works (Section~\ref{sec:leak}).
+\item \textbf{Why does the doping rise again below 3\um?} Boron moved up from the heavily doped substrate during the long well drive-in. The substrate itself starts at $y=6$\um{} and is shown in Figure~\ref{fig:dopfull}.
+\end{itemize}
+\fig{net_doping_full}{Net doping of the full die, from the surface to the p$^+$ substrate. The horizontal range is 0 to 5.5\um, and the vertical range shown is down to about 7\um. The color scale is different from Figure~\ref{fig:dop}.}{fig:dopfull}{0.9}
+\textbf{The full depth.} The dark blue line at about 2.3\um{} is the bottom of the n-well. Net doping is close to zero there, because the phosphorus and the boron cancel. Below it, the color changes slowly from blue to orange. The change from the epitaxial layer to the substrate is therefore gradual and not a sharp step at $y=6$\um, because the substrate boron diffused upward.
+
+\paragraph{Vertical cutlines.} A cutline shows the doping along one line, so real values can be read. Each plot shows boron (blue), phosphorus (light blue), arsenic (green) and the absolute net doping (red) on a logarithmic scale. How to read them:
+\begin{itemize}
+\item \textbf{A crossing is a junction.} Where the donor and acceptor curves cross, they cancel, and the net doping (red) has a sharp dip.
+\item \textbf{The highest curve decides the type.} If boron is highest, the silicon is p-type. If phosphorus or arsenic is highest, it is n-type.
+\item \textbf{The flat line at 10$^5$\cc{} is not real doping.} It is a very small background value used by the program where a dopant is absent.
+\end{itemize}
+\begin{figure}[H]\centering
+\begin{minipage}{0.49\linewidth}\centering\includegraphics[width=\linewidth]{cut_nmos_channel.png}\\(a) Channel, $x=4.16$\um\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}\centering\includegraphics[width=\linewidth]{cut_nmos_sd.png}\\(b) Source/drain, $x=4.69$\um\end{minipage}
+\caption{Vertical cutlines through the NMOS: individual dopants and net doping.}\label{fig:c1}\end{figure}
+\begin{itemize}
+\item \textbf{NMOS channel (a).} Boron is the highest curve at every depth, so there is no crossing and no junction: channel, p-well, epitaxial layer and substrate are all p-type. Boron peaks at about 2\p{17}\cc{} just below the surface, which is the threshold implant. It then falls to the p-well level of about 3\p{16}\cc{} and reaches a minimum of about 2\p{15}\cc{} at 2.5\um. After that it rises to about 9\p{18}\cc{} in the substrate.
+\item \textbf{Why is there phosphorus in the p-well?} It is about 2\p{15}\cc{} near the surface, more than ten times lower than the boron. It is consistent with phosphorus that spread sideways from the n-well during the 390\,min drive-in: it is lower at $x=4.69$\um, which is farther from the n-well, than at $x=4.16$\um.
+\item \textbf{NMOS source/drain (b).} Arsenic is near 10$^{20}$\cc{} at the surface and falls very steeply. It crosses the boron at about 0.2\um, which is the n$^+$/p-well junction (extracted: 0.179\um). The phosphorus near the surface, above 10$^{18}$\cc, comes from the LDD implant, which also entered this area.
+\end{itemize}
+\begin{figure}[H]\centering
+\begin{minipage}{0.49\linewidth}\centering\includegraphics[width=\linewidth]{cut_pmos_channel.png}\\(a) Channel, $x=1.37$\um\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}\centering\includegraphics[width=\linewidth]{cut_pmos_sd.png}\\(b) Source/drain, $x=0.81$\um\end{minipage}
+\caption{Vertical cutlines through the PMOS: individual dopants and net doping.}\label{fig:c3}\end{figure}
+\begin{itemize}
+\item \textbf{PMOS channel (a).} Phosphorus is the highest curve near the surface: about 2\p{17}\cc{} from the threshold implant, and then about 3\p{16}\cc{} in the n-well. It crosses the boron at about 2.3\um, which is the bottom of the n-well (extracted: 2.27\um).
+\item \textbf{PMOS source/drain (b).} There are two crossings. Boron starts above 10$^{20}$\cc{} and crosses the phosphorus at about 0.2\um: this is the p$^+$/n-well junction (extracted: 0.236\um). The second crossing, at about 2.2\um, is the bottom of the n-well. These are \texttt{junc.occno=1} and \texttt{junc.occno=2} in the extraction. The line starts slightly below the silicon surface, at $y=0.04$\um.
+\item \textbf{Boron inside the n-well.} It stays near 10$^{15}$\cc, which is the original doping of the epitaxial layer.
+\item \textbf{No arsenic.} The green line stays at the background in both plots, because the photoresist protected the PMOS during the arsenic implant.
+\end{itemize}
+\textbf{Comparison.} The NMOS channel has no crossing and the PMOS channel has one. This shows why the n-well depth could be extracted from a junction, while the p-well depth needed a chosen doping level.
+
+\paragraph{Horizontal cutline.} This line crosses both transistors just below the gate oxide, with the PMOS on the left and the NMOS on the right.
+\fig{cut_horizontal}{Horizontal cutline at $y=0.018$\um, just below the gate oxide: individual dopants and net doping. The legend covers part of the NMOS curves.}{fig:c5}{0.8}
+\begin{itemize}
+\item \textbf{PMOS.} Phosphorus is flat at about 1.6\p{17}\cc, because the n-well and threshold implants cover the whole active area. Boron is near 10$^{20}$\cc{} in the source and drain and falls to about 10$^{15}$\cc{} in the channel. The channel is where phosphorus is higher than boron.
+\item \textbf{NMOS.} The roles are exchanged. Boron is flat at about 1.1\p{17}\cc, and arsenic and phosphorus are high only in the source and drain.
+\item \textbf{The LDD can be seen.} In the NMOS, phosphorus (the LDD) reaches closer to the center of the channel than arsenic (the deep source/drain). This is the effect of the spacer, which kept the arsenic away from the gate edge. In the PMOS, both implants are boron, so the LDD appears as a step in the blue curve near 10$^{18}$\cc.
+\item \textbf{Channel length.} The junctions are the points where the curves cross and the red curve dips. Read from the plot, they are at about $x=1.12$ and 1.57\um{} in the PMOS, and at 3.94 and 4.36\um{} in the NMOS. The distances are about 0.45 and 0.42\um, which agree with the extracted \Leff{} of 0.444 and 0.429\um.
+\item \textbf{Lateral spread.} The LDD was stopped by the gate at $x=1.10$ and 1.60\um, and at 3.90 and 4.40\um. The junctions are a few hundredths of a micrometer inside these edges. This is the lateral diffusion and straggle under the gate.
+\item \textbf{Aluminum contacts.} Between the pairs of black lines, the cut passes through the metal, which has no real doping.
+\item \textbf{Irregular parts.} Near the edges and in the middle of the die, this line is inside the field oxide. The values there are dopants in the oxide, and they do not affect the transistors.
+\end{itemize}
+
+%======================================================================
+\section{What we tried: problems and solutions}
+The final recipe came from four rounds of simulation. This section records what failed and why.
+
+\subsection{Changes made before the first simulation}
+Hand estimates showed that several values in the Phase 2 recipe would not reach their own targets, so they were changed first.
+\begin{table}[H]\centering\small\caption{Phase 2 plan and the first simulated values}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.6cm}X}\toprule
+Step & Phase 2 plan & Run 1 & Reason\\\midrule
+Wells & B 1.5\p{13}, 120\,keV; P 2.0\p{13}, 180\,keV & B 4\p{12}, 50\,keV; P 4\p{12}, 100\,keV & Planned doses give about 2--3\p{17}\cc, not 4\p{16}\\
+Drive-in & 120--180\,min & 390\,min & Needed for a 2.2\um{} well\\
+$V_t$ implants & B 3\p{12}, 25\,keV; P 3.5\p{12}, 60\,keV & B 1.2\p{12}, 20\,keV; P 1.2\p{12}, 40\,keV & Planned doses too high for the target $V_t$\\
+LDD & 2\p{13} & 6\p{12} & Peak target of 1\p{18}\cc\\
+Source/drain & 4\p{15} & 1\p{15} & Peak target of 1\p{20}\cc\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Tuning log}
+\begin{table}[H]\centering\small\caption{Tuning log. Implants are given as dose (cm$^{-2}$) at energy.}\label{tab:log}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.2cm}}\toprule
+Parameter & First value and result & Intermediate & Final value and result\\\midrule
+Gate oxide & 25\,min: 108\,\AA & -- & 36\,min: 134\,\AA\\
+Field oxide & 90\,min: 5525\,\AA & -- & 80\,min: 5001\,\AA\\
+NMOS channel & B 1.2\p{12}, 20\,keV: 4.2\p{16}\cc & -- & B 2.0\p{12}, 15\,keV: 1.13\p{17}\cc\\
+PMOS channel & P 1.2\p{12}, 40\,keV: 1.64\p{17}\cc & -- & P 1.6\p{12}, 50\,keV: 1.70\p{17}\cc\\
+\Leff{} PMOS & Not extracted & LDD 6\p{12}: 0.460\um & LDD 1.2\p{13}: 0.444\um\\
+\Leff{} NMOS & Not extracted & LDD 8\p{12}, rotation 30: 0.478\um & LDD 1.2\p{13}, rotation 90: 0.429\um\\
+p$^+$ depth & BF$_2$ 1\p{15}, 35\,keV: 0.123\um & 1.5\p{15}: 100\,keV gave 0.342\um; 70\,keV gave about 0.29\um{} (read from plot) & 1.5\p{15}, 55\,keV: 0.236\um\\
+n$^+$ depth & As 1\p{15}, 40\,keV: 0.192\um & As 3.5\p{14} + P 8\p{12}: 0.233\um & As 3.5\p{14}, 40\,keV: 0.179\um\\
+Channel stop & None: n-type layer under the oxide & B 3\p{12}, 160\,keV: boron still below phosphorus & B 5\p{12}, 130\,keV: surface p-type\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Leakage under the field oxide}\label{sec:leak}
+\textbf{Problem.} In the second run the inverter switched, but $V_{OL}$ was 3.6\,mV instead of zero. With the NMOS on-resistance, this corresponds to about 1\,$\mu$A/\um{} of static current. The net doping plot showed the n-well junction running under the field oxide to the NMOS drain, which connects $V_{DD}$ to $V_{out}$.
+
+\textbf{Cause.} During LOCOS, boron segregates into the growing oxide while phosphorus piles up in the silicon beneath it. The lightly doped p-well surface therefore became n-type.
+
+\sloppy\textbf{Solution.} A boron channel-stop implant through the field oxide. The first attempt (3\p{12}\cs, 160\,keV) placed the boron too deep and was too weak: 3.6\p{16}\cc{} of boron against 4.9\p{16}\cc{} of phosphorus. The second attempt (5\p{12}\cs, 130\,keV) raised the boron to 1.0\p{17}\cc. The static current fell to 3.3\p{-14}\,A/\um.
+\begin{figure}[H]\centering
+\begin{minipage}{0.485\linewidth}\centering\includegraphics[width=\linewidth]{field_before.png}\\(a) Before\end{minipage}\hfill
+\begin{minipage}{0.485\linewidth}\centering\includegraphics[width=\linewidth]{field_after.png}\\(b) After\end{minipage}
+\caption{Junction line at the central field oxide. (a) It runs under the oxide to the NMOS drain. (b) With the channel stop, it ends at the oxide.}\label{fig:field}\end{figure}
+
+\subsection{Missing PMOS gate contact}\label{sec:extract0}
+\textbf{Problem.} In the third run, the PMOS threshold extracted as 38\,V and $V_{OL}$ rose to 0.34\,V.
+
+\textbf{Cause.} While the contacts were being moved, the PMOS gate window was replaced by a second drain window. The gate metal sat on oxide and the PMOS gate was floating.
+
+\textbf{Solution.} The gate window was restored. The structure plot is now checked before the electrical results are trusted.
+\fig{missing_gate_contact}{Third run: the PMOS gate metal does not reach the polysilicon.}{fig:gatec}{0.6}
+
+\subsection{Contacts on the bird's beak}
+The source and drain contacts first sat partly on the sloped edge of the field oxide, where the doping is thinner. They were moved 0.06\um{} toward the gates, so that the aluminum lands on well-doped silicon.
+
+\subsection{Deposition error}
+Athena stopped with ``Chosen divisions are not good for the structure''. The aluminum was deposited in 0.1\um{} layers, which is half the width of a 0.2\um{} contact window. Using more divisions solved it.
+
+\subsection{Extraction errors}\label{sec:extract}
+Some wrong numbers came from the extraction, not from the device:
+\begin{itemize}
+\item \textbf{\Leff{} returned zero.} The field oxide splits a horizontal cut into separate silicon regions, so the PMOS is \texttt{mat.occno=1} and the NMOS is \texttt{mat.occno=2}. The corrected values were checked with a second method (Table~\ref{tab:leff2}).
+\item \textbf{Channel peak read 9\p{18}\cc.} The search went down into the p$^+$ substrate. It was limited to the top 1\um.
+\item \textbf{1D $V_{tp}$ read $-1.90$\,V.} The result is consistent with the extraction assuming an n$^+$ gate. Setting the p$^+$ gate work function (\texttt{workfunc=5.25}) gave $-0.82$\,V.
+\end{itemize}
+
+%======================================================================
+\section{Electrical verification in Atlas (bonus)}\label{sec:atlas}
+Athena builds the device, and Atlas tests it. Atlas loads the final structure and calculates how the voltages and currents behave at every mesh point. Three tests were made: the NMOS alone, the PMOS alone and the complete inverter.
+
+\paragraph{Setup and models.} The first lines are the same for the two transistor tests.
+\begin{figure}[H]\centering\includegraphics[width=0.85\linewidth]{atlas_setup.png}
+\caption{Atlas setup: structure, n-well contact, oxide charge, models and numerical method.}\label{fig:atset}\end{figure}
+\begin{table}[H]\centering\small\caption{Meaning of the setup lines \cite{atlas}}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X}\toprule
+Line & What it does\\\midrule
+\texttt{mesh infile} & Loads \texttt{29.FinalCMOS.str} with its mesh, doping and named electrodes\\
+\texttt{electrode name=nwell} & Adds a contact on the left edge of the n-well, from $y=0.6$ to 1.4\um\\
+\texttt{contact \ldots{} common=vdd} & Gives the n-well the same voltage as $V_{DD}$, as a well tap would\\
+\texttt{interface qf=1e10} & Places a fixed positive charge of 1\p{10}\cs{} at the oxide--silicon interface\\
+\texttt{models cvt srh} & Chooses the physical models (explained below)\\
+\texttt{numcarr=2} & Solves for both electrons and holes\\
+\texttt{temperature=300} & Room temperature, 300\,K\\
+\texttt{print} & Writes the models and constants in the output, so they can be checked\\
+\texttt{method newton} & Solves the coupled equations together\\
+\texttt{trap maxtrap=10} & If a voltage step does not converge, halves the step and tries again, up to 10 times\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Why is the oxide charge included?} A real oxide always has some fixed charge. A density of 1\p{10}\cs{} is small: divided by $C_{ox}$, it moves the threshold by only 6\,mV.
+
+\textbf{The CVT mobility model.} Mobility tells how easily carriers move, so it sets the current. Carriers in a MOSFET move in a very thin layer, pressed against the oxide by the gate field, and they are slower there than in bulk silicon. The CVT (Lombardi) model combines three limits \cite{atlas}:
+\[
+\frac{1}{\mu}=\frac{1}{\mu_{AC}}+\frac{1}{\mu_{sr}}+\frac{1}{\mu_{b}}
+\]
+\begin{itemize}
+\item $\mu_{AC}$: scattering by vibrations of the crystal near the surface (acoustic phonons)
+\item $\mu_{sr}$: scattering by the roughness of the oxide--silicon interface
+\item $\mu_{b}$: the bulk limit, which depends on doping and temperature
+\end{itemize}
+The smallest value controls the total. A stronger gate voltage presses the carriers closer to the interface, so the mobility falls. The model also includes the field along the channel, which limits the carrier velocity. A constant mobility would ignore all of this and give a current that is too high.
+
+\textbf{The SRH recombination model.} Electrons and holes can meet and disappear, or be generated, through defects in the crystal (Shockley--Read--Hall). This matters mostly when the device is \emph{off}, because generation in the reverse-biased junctions produces part of the leakage current. The manual advises using SRH in most simulations \cite{atlas}.
+
+\textbf{What is not included?}
+\begin{itemize}
+\item \textbf{Fermi--Dirac statistics.} The manual's standard MOS set is CVT, SRH and Fermi--Dirac \cite{atlas}. We used CVT and SRH only. The difference concerns the heavily doped source, drain and gates more than the channel.
+\item \textbf{Impact ionization.} Breakdown therefore cannot be seen in these results.
+\item \textbf{Time.} All tests are DC, so switching speed was not measured.
+\end{itemize}
+
+\paragraph{Testing one transistor at a time.} The NMOS and the PMOS share $V_{in}$ and $V_{out}$, but they can be tested separately by choosing the voltages:
+\begin{table}[H]\centering\small\caption{Bias conditions of the transistor tests}
+\begin{tabular}{lccccl}\toprule
+Test & $V_{DD}$ & GND & $V_{out}$ & $V_{in}$ & Current measured at\\\midrule
+NMOS & 0 & 0 & $+0.1$\,V & 0 to $+3.3$\,V & GND (the NMOS source)\\
+PMOS & 0 & 0 & $-0.1$\,V & 0 to $-3.3$\,V & $V_{DD}$ (the PMOS source)\\\bottomrule
+\end{tabular}\end{table}
+A positive gate voltage turns on only the NMOS, and a negative one turns on only the PMOS. Reading the current at the source of the tested transistor avoids counting the other one.
+\begin{figure}[H]\centering\includegraphics[width=0.9\linewidth]{atlas_nmos.png}
+\caption{Atlas code for the NMOS sweep and its extraction.}\label{fig:atn}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.9\linewidth]{atlas_pmos.png}
+\caption{Atlas code for the PMOS sweep and its extraction.}\label{fig:atp}\end{figure}
+\begin{itemize}
+\item \texttt{solve init} finds the solution with all voltages at zero. It is the starting point.
+\item \texttt{solve vstep vfinal name} raises one electrode slowly. Small steps of 0.05\,V help, because each solution is the first guess for the next one.
+\item \texttt{log outf} starts saving the data. It is placed after the drain voltage is set, so the file contains only the gate sweep.
+\item \textbf{Why only 0.1\,V at the drain?} The transistor then works in its linear region, where the channel is almost uniform and the threshold is easy to define.
+\end{itemize}
+\begin{figure}[H]\centering\includegraphics[width=0.5\linewidth]{atlas_values.png}
+\caption{Values extracted from the three Atlas tests. Currents are in A per \um{} of width.}\label{fig:atval}\end{figure}
+
+\paragraph{Threshold voltage.} The graphs below were drawn from the Atlas log files.
+\begin{figure}[H]\centering\includegraphics[width=0.95\linewidth]{atlas_vt_linear.png}
+\caption{Transfer curves at $|V_{DS}|=0.1$\,V. The dashed line is the tangent at the steepest point.}\label{fig:idlin}\end{figure}
+\textbf{How is the threshold found?} In the linear region, the current is
+\[
+I_D=\mu C_{ox}\frac{W}{L}\left(V_{GS}-V_t-\frac{V_{DS}}{2}\right)V_{DS}
+\]
+The current becomes zero when $V_{GS}=V_t+V_{DS}/2$. The tangent at the steepest point is therefore extended down to zero, and half of the drain voltage is subtracted: $0.763-0.05=0.713$\,V for both transistors. This is what \texttt{xintercept(maxslope(\ldots))} calculates in the code.
+
+\textbf{What do the curves show?}
+\begin{itemize}
+\item \textbf{Below the threshold,} there is no channel and the current is almost zero on this scale.
+\item \textbf{Above the threshold,} the current grows almost linearly with the gate voltage.
+\item \textbf{At high gate voltage,} the curves bend below the tangent. At 3.3\,V, the slope has fallen to 49\% of its maximum in the NMOS and 70\% in the PMOS. This agrees with the CVT model, in which the mobility falls as the gate field grows. The resistance of the source, drain and LDD also contributes.
+\item \textbf{The NMOS carries 3.2 times more current} (34.7 against 11.0\,$\mu$A/\um), because electrons are faster than holes. From the maximum slope and \Leff, the mobility is about 315\,cm$^2$/V\,s for electrons and 88\,cm$^2$/V\,s for holes.
+\end{itemize}
+The threshold values are compared with the targets and with measured wafers in Table~\ref{tab:vtcomp}. The hole mobility of 88\,cm$^2$/V\,s is also close to the 80\,cm$^2$/V\,s found in Section~\ref{sec:results} when an n$^+$ gate is assumed. This supports the explanation given there for the high PMOS channel sheet resistance.
+
+\paragraph{Leakage and subthreshold swing.} A linear scale hides the small currents, so the same data are shown on a logarithmic scale.
+\begin{figure}[H]\centering\includegraphics[width=0.8\linewidth]{atlas_subthreshold.png}
+\caption{The same transfer curves on a logarithmic scale.}\label{fig:idlog}\end{figure}
+\textbf{Subthreshold swing} is the gate voltage needed to change the current ten times. On the logarithmic plot, it is the straight part below the threshold. A smaller value means a sharper switch. At room temperature the swing cannot be lower than about 60\,mV/decade, and typical values are 80--100\,mV/decade \cite{berkss}. Our values, 98 and 96\,mV/decade, are inside this range. They are above 60 because the gate controls the channel through the oxide, while the depletion layer takes part of the gate voltage. A thinner oxide or a lower channel doping would reduce the swing.
+
+\textbf{Off current.} At $V_{GS}=0$, the current is 3.6\p{-14}\,A/\um{} in the NMOS and 7.2\p{-15}\,A/\um{} in the PMOS. The on current is about 10$^9$ times higher for both, so they work very well as switches. The measured C5 process gives a limit of less than 2.5\,pA/\um{} for the off current \cite{mosis}, and our values are far below it.
+
+\begin{table}[H]\centering\caption{Results of the transistor tests. Currents are per \um{} of width, at $|V_{DS}|=0.1$\,V.}
+\begin{tabular}{lcc}\toprule
+Parameter & NMOS & PMOS\\\midrule
+Threshold voltage (V) & $+0.713$ & $-0.713$\\
+Subthreshold swing (mV/decade) & 98 & 96\\
+On current at $|V_{GS}|=3.3$\,V (A) & 3.47\p{-5} & 1.10\p{-5}\\
+Off current (A) & 3.6\p{-14} & 7.2\p{-15}\\
+On/off ratio & 9.6\p{8} & 1.5\p{9}\\
+On resistance ($\Omega\cdot$\um) & 2880 & 9080\\\bottomrule
+\end{tabular}\end{table}
+
+\paragraph{The complete inverter.} The structure is loaded again, now with the supply connected.
+\begin{figure}[H]\centering\includegraphics[width=0.68\linewidth]{atlas_inverter.png}
+\caption{Atlas code for the inverter: supply ramp and input sweep.}\label{fig:atinv}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.8\linewidth]{atlas_inverter_ex.png}
+\caption{Extraction of the inverter results.}\label{fig:atinvex}\end{figure}
+\begin{itemize}
+\item \textbf{Why \texttt{contact name=vout current}?} In the transistor tests we forced a voltage on $V_{out}$. An inverter must choose its own output. With this line, the output is controlled by current, and the current is left at zero. $V_{out}$ is then free to settle where the PMOS and NMOS currents are equal.
+\item \textbf{Why ramp $V_{DD}$ first?} The supply is raised slowly to 3.3\,V, because a direct jump may not converge.
+\item \textbf{Why three input sweeps?} The output changes very quickly in the middle, so the step is only 0.02\,V between 1.0 and 2.2\,V and 0.05\,V elsewhere.
+\item \textbf{What are \texttt{clim.dd} and \texttt{dvmax}?} They are only numerical settings. \texttt{clim.dd} sets the smallest carrier concentration that is solved accurately, and \texttt{dvmax=0.1} limits how much the potential can change in one iteration. The steps are smaller, but the solution is more stable.
+\end{itemize}
+\begin{figure}[H]\centering\includegraphics[width=0.8\linewidth]{atlas_vtc.png}
+\caption{Voltage transfer curve of the inverter at $V_{DD}=3.3$\,V. The gray band is the range between the two points where the slope is $-1$.}\label{fig:vtc}\end{figure}
+\textbf{What happens as $V_{in}$ rises?}
+\begin{table}[H]\centering\small\caption{Behavior of the inverter during the input sweep}
+\begin{tabularx}{\linewidth}{lll>{\raggedright\arraybackslash}X}\toprule
+$V_{in}$ (V) & NMOS & PMOS & Output\\\midrule
+0 to 0.71 & Off & On & Connected to $V_{DD}$: 3.3\,V\\
+0.71 to about 1.2 & On, saturated & On, linear & Starts to fall slowly\\
+Around 1.33 & On, saturated & On, saturated & Falls very quickly; the gain is highest\\
+About 1.5 to 2.59 & On, linear & On, saturated & Close to 0 and still falling\\
+2.59 to 3.3 & On & Off & Connected to GND: 0\,V\\\bottomrule
+\end{tabularx}\end{table}
+The first limit is $V_{tn}$, and the last one is $V_{DD}-|V_{tp}|=3.3-0.713=2.59$\,V.
+
+\textbf{Why is the middle so steep?} When both transistors are saturated, each one behaves almost like a current source. A small change in $V_{in}$ then needs a large change in $V_{out}$ to make the two currents equal again. The maximum gain is $-25.5$. The minus sign means that the output moves opposite to the input.
+
+\textbf{Why does it switch at 1.33\,V and not at 1.65\,V?} The two transistors have the same width, but the NMOS is stronger. The switching voltage can be estimated by making the two saturation currents equal \cite{unminv}:
+\[
+V_M=\frac{V_{tn}+\sqrt{r}\,(V_{DD}-|V_{tp}|)}{1+\sqrt{r}},\qquad r=\frac{k_p}{k_n}
+\]
+The maximum slopes of Figure~\ref{fig:idlin} give $r=0.27$, so $V_M=1.35$\,V. The simulated curve crosses $V_{out}=V_{in}$ at 1.34\,V, which agrees within 1\%. The value of 1.33\,V in the table is slightly different because it is taken at $V_{out}=1.65$\,V. With this simple equation, a PMOS about 3.7 times wider than the NMOS would move the switching point to the middle.
+
+\textbf{Noise margins.} They tell how much noise the input can accept before the output becomes wrong. They use the two points where the slope is $-1$ \cite{mitinv}:
+\begin{align*}
+NM_L&=V_{IL}-V_{OL}=1.017-0.244=0.773\ \mathrm{V}\\
+NM_H&=V_{OH}-V_{IH}=3.150-1.493=1.657\ \mathrm{V}
+\end{align*}
+Here $V_{OH}$ and $V_{OL}$ are the outputs at these two points, and not the full 3.3 and 0\,V of Table~\ref{tab:inv}. The low margin is smaller because the switching point is below the middle. A wider PMOS would make the two margins more equal.
+
+\begin{figure}[H]\centering\includegraphics[width=0.8\linewidth]{atlas_switching_current.png}
+\caption{Current through the inverter during the same sweep, on a logarithmic scale.}\label{fig:isw}\end{figure}
+\textbf{Where does the current flow?} In both stable states, one transistor is off, so almost no current flows. Only while the input is changing are both transistors on, and a direct path opens from $V_{DD}$ to GND. The current reaches its peak of 32\,$\mu$A/\um{} at $V_{in}=1.36$\,V and falls again. This is the main advantage of CMOS: it uses almost no power when it is not switching. With the input at 0\,V, the static power is only $3.3\times4.9\times10^{-14}=1.6\times10^{-13}$\,W/\um.
+
+\begin{table}[H]\centering\caption{Inverter results at $V_{DD}=3.3$\,V}\label{tab:inv}
+\begin{tabular}{lc}\toprule
+Parameter & Value\\\midrule
+Highest output, \texttt{voh} & 3.300\,V\\
+Lowest output, \texttt{vol} & 3.7\p{-11}\,V\\
+$V_{in}$ at $V_{out}=V_{DD}/2$ & 1.33\,V\\
+Maximum gain & $-25.5$\\
+Noise margins, low / high & 0.77 / 1.66\,V\\
+Peak switching current & 3.2\p{-5}\,A/\um\\
+Static current at $V_{in}=0$ / 3.25\,V & 4.9\p{-14} / 3.3\p{-14}\,A/\um\\\bottomrule
+\end{tabular}\end{table}
+\textbf{Conclusion.} The output moves over the full supply range, the gain is much higher than 1 and the static current is negligible. The fabricated structure \textbf{works as a CMOS inverter}.
+
+%======================================================================
+\section{Summary}
+The simulated process gives a working twin-well CMOS inverter. Table~\ref{tab:master} compares each main parameter in the three phases: the target (Phase 1), the calculation (Phase 2) and the simulation (Phase 3).
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{4pt}\caption{Master verification table: required, calculated and simulated values}\label{tab:master}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.35cm}lcccrr>{\raggedright\arraybackslash}X}\toprule
+Parameter & & Phase 1 & Phase 2 & Phase 3 & 3 vs 2 & 3 vs 1 & Physical reason\\\midrule
+Gate oxide (nm) & N & 13.9 & 13.9 & 13.40 & $-3.6$ & $-3.6$ & Thin oxide grows faster at first; the time was tuned to 36\,min\\
+ & P & 13.9 & 13.9 & 13.41 & $-3.6$ & $-3.6$ & \\\addlinespace
+Field oxide (nm) & & 500 & 500 & 500.1 & 0.0 & 0.0 & Time tuned from 90 to 80\,min\\\addlinespace
+\Leff{} (\um) & N & 0.40 & 0.40 & 0.429 & $+7.2$ & $+7.2$ & The LDD spreads less than the assumed 0.05\um{} per side\\
+ & P & 0.40 & 0.40 & 0.444 & $+11.1$ & $+11.1$ & \\\addlinespace
+Well depth (\um) & p & 2.2 & 2.2 & 2.06 & $-6.4$ & $-6.4$ & No junction below the p-well; the depth depends on the chosen level, 3\p{15}\cc\\
+ & n & 2.2 & 2.2 & 2.27 & $+3.2$ & $+3.2$ & Drive-in time came from a 1D estimate; later hot steps also move the well\\\addlinespace
+S/D depth (\um) & N & 0.20 & 0.20 & 0.179 & $-10.5$ & $-10.5$ & Arsenic diffuses very slowly in 20\,s\\
+ & P & 0.25 & 0.25 & 0.236 & $-5.5$ & $-5.5$ & Energy tuned to 55\,keV\\\addlinespace
+LDD depth (\um) & N & 0.08 & 0.08 & 0.069 & $-13.6$ & $-13.6$ & Doses and energies were a compromise with \Leff{} and $V_t$\\
+ & P & 0.10 & 0.10 & 0.113 & $+12.6$ & $+12.6$ & Boron channels and diffuses more\\\addlinespace
+Channel surface (10$^{17}$\cc) & N & 1.62 & 1.62 & 1.13 & $-30.4$ & $-30.4$ & Boron moves into the oxide\\
+ & P & 1.70 & 1.70 & 1.70 & $+0.1$ & $+0.1$ & Phosphorus stays in the silicon\\\addlinespace
+Channel peak (10$^{17}$\cc) & N & 1.62 & 1.62 & 2.30 & $+42.0$ & $+42.0$ & Phase 2 assumed uniform doping; a real implant has a peak below the surface\\
+ & P & 1.70 & 1.70 & 1.93 & $+13.4$ & $+13.4$ & \\\addlinespace
+S/D peak (10$^{20}$\cc) & N & 1.0 & 1.0 & 0.88 & $-11.6$ & $-11.6$ & Low arsenic dose, 3.5\p{14}\cs\\
+ & P & 1.0 & 1.0 & 1.42 & $+42.1$ & $+42.1$ & Higher dose, 1.5\p{15}\cs\\\addlinespace
+S/D sheet res. ($\Omega/\square$) & N & -- & -- & 199.7 & -- & -- & Not set in Phases 1 and 2\\
+ & P & -- & -- & 114.9 & -- & -- & Compared with a real process in Table~\ref{tab:rs}\\\addlinespace
+Channel sheet res. ($\Omega/\square$) & N & -- & -- & 4230 & -- & -- & Inversion layer at 3.3\,V\\
+ & P & -- & -- & 34\,596 & -- & -- & Upper estimate (Section~\ref{sec:results})\\\addlinespace
+$V_t$, Atlas (V) & N & $+0.70$ & $+0.715$ & $+0.713$ & $-0.3$ & $+1.8$ & Short channel lowers it, the deeper peak raises it\\
+ & P & $-0.79$ & $-0.739$ & $-0.713$ & $-3.5$ & $-9.8$ & Short-channel effect\\\bottomrule
+\end{tabularx}\\[3pt]
+{\footnotesize Deviations are in percent. For $V_t$, they are changes in magnitude. N and P are the transistors; p and n are the well types.}\end{table}
+\textbf{Why are the two deviation columns often equal?} In Phase 2, the oxide thicknesses, depths and dopings were used as design inputs, so their calculated values are the same as the targets. Only the threshold voltages were calculated independently.
+
+\paragraph{Why do the calculation and the simulation differ?}
+\begin{itemize}
+\item \textbf{Oxidation.} The simple 1D equations do not include the fast start of thin oxides, the sideways growth of the bird's beak or the movement of dopants during oxidation.
+\item \textbf{Diffusion.} The hand calculation treats one heating step with a constant diffusivity. In Athena, every later hot step moves the earlier profiles again, and the diffusivity depends on the doping.
+\item \textbf{Implantation.} A Gaussian profile has no channeling tail and no sideways spread. Both are present in the simulation, and they change the junction depths and \Leff.
+\item \textbf{Threshold voltage.} The equation assumes uniform doping and a long channel. The real doping has a peak, and the source and drain control part of the channel charge.
+\end{itemize}
+
+\paragraph{Main results.}
+\begin{itemize}
+\item The gate oxide, field oxide, NMOS \Leff, p$^+$ depth and well depths are within 10\% of their targets. PMOS \Leff{} and the n$^+$ depth miss the limit by about 4\,nm and 1\,nm.
+\item The threshold voltages in Atlas are $+0.713$ and $-0.713$\,V, and both are within 10\% of their targets.
+\item The inverter switches fully between 3.3 and 0\,V, with a gain of $-25.5$ and almost no static current.
+\end{itemize}
+
+\paragraph{What we learned.} The most important lesson was the leakage path under the field oxide. The 1D calculations of Phase 2 could not show it, and only the 2D simulation revealed it.
+
+\paragraph{Possible improvements.} A slightly higher arsenic dose would deepen the n$^+$ junction and lower its sheet resistance. A wider PMOS would center the switching point and balance the noise margins. A real layout would also need n-well and substrate taps.
+
+\clearpage\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\bibitem{currie} ``Methods for preserving strained semiconductor substrate layers during CMOS processing,'' U.S. Patent 7\,208\,332.
+\bibitem{chan} ``Method of processing a semiconductor wafer to form an array of nonvolatile memory devices employing floating gate transistors and peripheral area having CMOS transistors,'' U.S. Patent 5\,292\,681.
+\bibitem{filipovic} L. Filipovic, ``Topography Simulation of Novel Processing Techniques,'' Ph.D. dissertation, TU Wien, Vienna, Austria, sec. 2.2.1. [Online]. Available: \url{https://iue.tuwien.ac.at/phd/filipovic/node29.html}
+\bibitem{utep} ``Oxidation Basics,'' NanoMIL, University of Texas at El Paso. [Online]. Available: \url{https://www.utep.edu/engineering/nanomil/Processes/oxidation_basics.html}
+\bibitem{hollauer} C. Hollauer, ``Modeling of Thermal Oxidation and Stress Effects,'' Ph.D. dissertation, TU Wien, Vienna, Austria, sec. 4.1, Fig. 4.1. [Online]. Available: \url{https://www.iue.tuwien.ac.at/phd/hollauer/node23.html}
+\bibitem{filsteps} L. Filipovic, ``Topography Simulation of Novel Processing Techniques,'' Ph.D. dissertation, TU Wien, Vienna, Austria, sec. 2.2, Fig. 2.5. [Online]. Available: \url{https://www.iue.tuwien.ac.at/phd/filipovic/node28.html}
+\bibitem{moore} ``Method and apparatus for reducing isolation stress in integrated circuits,'' U.S. Patent 6\,414\,376.
+\bibitem{kth} C. Henkel and M. \"Ostling, ``Thermal Oxidation of Silicon,'' Lecture 5, IH2655, KTH Royal Institute of Technology, Stockholm, Sweden, 2012. [Online]. Available: \url{https://www.kth.se/social/upload/51029fc0f276540764a5c298/Lecture\%205.pdf}
+\bibitem{silnit} ``Method for forming isolation regions on semiconductor device,'' U.S. Patent 6\,645\,827.
+\bibitem{kooi} ``Integration of isolation with epitaxial growth regions for enhanced device formation,'' U.S. Patent 6\,188\,110.
+\bibitem{recipe} ``Manufacture of semiconductor device with field oxide,'' U.S. Patent 5\,561\,314.
+\bibitem{fieldox} ``Semiconductor processing methods of forming field oxidation regions on a semiconductor substrate,'' U.S. Patent 5\,670\,412.
+\bibitem{ratio} ``Method for growing very thick thermal local silicon oxide structures and silicon oxide embedded spiral inductors,'' U.S. Patent 10\,872\,950.
+\bibitem{plummer} J. D. Plummer, M. D. Deal, and P. B. Griffin, ``Thermal Oxidation---Chapter 6,'' EE 212 class handout, 1999. [Online]. Available: \url{https://dunham.ece.uw.edu/ee528/notes/Chapter6.pdf}
+\bibitem{holexp} C. Hollauer, ``Modeling of Thermal Oxidation and Stress Effects,'' Ph.D. dissertation, TU Wien, Vienna, Austria, sec. 2.2, Fig. 2.3. [Online]. Available: \url{https://www.iue.tuwien.ac.at/phd/hollauer/node12.html}
+\bibitem{volume} ``Variable temperature LOCOS process,'' U.S. Patent 6\,387\,777.
+\bibitem{sealed} ``Method of nitride-sealed oxide-buffered local oxidation of silicon,'' U.S. Patent 5\,970\,364.
+\bibitem{opnp} ``Stack of multiple deposited semiconductor layers,'' U.S. Patent 11\,056\,406.
+\bibitem{double} ``Double LOCOS for submicron isolation,'' U.S. Patent 5\,679\,600.
+\bibitem{berkeley} ``Step 20: Nitride removal, pad oxide removal,'' CMOS161 baseline process, Berkeley NanoLab, University of California, Berkeley, 2004. [Online]. Available: \url{https://nanolab.berkeley.edu/public/process/baseline/cmos161/step20.htm}
+\bibitem{strip} ``Semiconductor processing,'' U.S. Patent 5\,437\,765.
+\bibitem{triple} ``Channel-stop process for use with thick-field isolation regions in triple-well structures,'' U.S. Patent 5\,604\,150.
+\bibitem{through} ``Through-field implant isolated devices and method,'' U.S. Patent 4\,890\,147.
+\bibitem{athena} Silvaco International, \emph{ATHENA User's Manual}, Santa Clara, CA, USA, Table 2-1, pp. 2-35, 3-16, 3-17, 3-68 to 3-70, 6-21 to 6-23, 6-29, 6-32, 6-75, 6-76, 6-106 and App. B. [Online]. Available: \url{https://www.eng.buffalo.edu/~wie/silvaco/athena_users.pdf}
+\bibitem{tilt} A. H\"ossinger, ``Simulation of Ion Implantation for ULSI Technology,'' Ph.D. dissertation, TU Wien, Vienna, Austria, sec. 2.2.4, Fig. 2.11. [Online]. Available: \url{https://iue.tuwien.ac.at/phd/hoessinger/node24.html}
+\bibitem{twist} ``System and technique for profile modulation using high tilt angles,'' U.S. Patent 11\,551\,904.
+\bibitem{scatter} A. H\"ossinger, ``Simulation of Ion Implantation for ULSI Technology,'' Ph.D. dissertation, TU Wien, Vienna, Austria, ch. 5. [Online]. Available: \url{https://iue.tuwien.ac.at/phd/hoessinger/node78.html}
+\bibitem{range} ``Range Distributions of Boron in Silicon,'' \emph{MRS Online Proceedings Library}, Cambridge University Press. [Online]. Available: \url{https://www.cambridge.org/core/journals/mrs-online-proceedings-library-archive/article/abs/range-distributions-of-boron-in-silicon/BC1C9101AB267C4AE27F477FD524A86A}
+\bibitem{ash} ``Method for removal of photoresist over metal which also removes or inactivates corrosion-forming materials remaining from one or more previous metal etch steps,'' U.S. Patent 5\,200\,031.
+\bibitem{wetstrip} ``Photoresist stripping liquid composition,'' U.S. Patent 6\,231\,677.
+\bibitem{sacox} ``Method for eliminating transfer gate sacrificial oxide,'' U.S. Patent Application Publication 2001/0021545.
+\bibitem{vtdir} ``Metal-oxide-semiconductor capacitor,'' U.S. Patent 5\,962\,887.
+\bibitem{vtsheet} ``The effect of low-energy ion-implantation on the electrical transport properties of Si-SiO$_2$ MOSFETs,'' arXiv:cond-mat/0411185, 2004, sec. 2.2, eq. (2). [Online]. Available: \url{https://arxiv.org/pdf/cond-mat/0411185}
+\bibitem{goqual} ``High quality gate oxides for VLSI devices,'' U.S. Patent 4\,574\,466.
+\bibitem{godry} ``Oxidation,'' IMS Instructional Center, Georgia Institute of Technology, 2020. [Online]. Available: \url{https://sums.gatech.edu/articles/ProOxide}
+\bibitem{gokiel} ``Si Oxides and LOCOS Process,'' \emph{Electronic Materials}, sec. 6.2, University of Kiel, Germany. [Online]. Available: \url{https://www.tf.uni-kiel.de/matwis/amat/elmat_en/kap_6/backbone/r6_2_1.html}
+\bibitem{massoud} L. Filipovic, ``Topography Simulation of Novel Processing Techniques,'' Ph.D. dissertation, TU Wien, Vienna, Austria, sec. 2.3.3, Fig. 2.13. [Online]. Available: \url{https://iue.tuwien.ac.at/phd/filipovic/node33.html}
+\bibitem{cfive} onsemi, ``C5: 0.5 $\mu$m Process Technology,'' document C5/D, Dec. 2016. [Online]. Available: \url{https://onsemi.com/site/pdf/C5-D.PDF}
+\bibitem{gofield} ``Off-state gate-oxide field reduction in CMOS,'' U.S. Patent 5\,602\,410.
+\bibitem{gothree} ``Differential gate oxide process by depressing or enhancing oxidation rate for mixed 3/5 V CMOS process,'' U.S. Patent 5\,480\,828.
+\bibitem{whypoly} ``General Aspects of CMOS Technology,'' Module 3, Lecture 11, NPTEL, India. [Online]. Available: \url{https://archive.nptel.ac.in/content/storage2/courses/117101058/Slides/11.1.htm}
+\bibitem{buried} ``Buried-channel transistor with reduced leakage current,'' U.S. Patent 6\,881\,634.
+\bibitem{symm} ``Method for making refractory metal silicide electrode,'' U.S. Patent 5\,654\,242.
+\bibitem{polydope} ``Polysilicon Doping Techniques,'' EESemi.com. [Online]. Available: \url{https://eesemi.com/polysilicon-doping.htm}
+\bibitem{insitu} ``In situ doped polysilicon using tertiary butyl phosphine,'' U.S. Patent 4\,877\,753.
+\bibitem{dualfig} ``CMOS device with dual polycide gates and method of manufacturing the same,'' U.S. Patent 7\,417\,283, FIGS.\ 1A and 1B.
+\bibitem{bpen} ``Method to optimize p-channel CMOS ICs using Q$_{bd}$ as a monitor of boron penetration,'' U.S. Patent 5\,817\,536.
+\bibitem{bthin} ``High performance MOSFET and method of forming the same using silicidation and junction implantation prior to gate formation,'' U.S. Patent 6\,140\,167.
+\bibitem{softland} ``Method of soft-landing gate etching to prevent gate oxide damage,'' U.S. Patent 5\,948\,703.
+\bibitem{gatecd} ``Process for making a gate for a short channel CMOS transistor structure,'' U.S. Patent 6\,818\,488.
+\bibitem{kthetch} M. \"Ostling, ``Etching,'' Lecture 7, IH2655, KTH Royal Institute of Technology, Stockholm, Sweden, 2013. [Online]. Available: \url{https://www.kth.se/social/upload/510f795cf276544e1ddda13f/Lecture\%207\%20Etching.pdf}
+\bibitem{gateprof} ``Anisotropic polysilicon plasma etch using fluorine gases,'' U.S. Patent 5\,453\,156, FIGS.\ 1 and 2.
+\bibitem{lddfig} ``Double LDD devices for improved DRAM refresh,'' U.S. Patent 6\,759\,288.
+\bibitem{hotfield} ``Modified lightly doped drain MOSFET for very large scale integration,'' Thesis/Dissertation, OSTI ID 7198545. [Online]. Available: \url{https://www.osti.gov/biblio/7198545}
+\bibitem{hotnmos} ``Large tilt angle boron implant methodology for reducing subthreshold current in NMOS integrated circuit devices,'' U.S. Patent 5\,593\,907.
+\bibitem{bftwo} ``Method for preventing delamination of interlevel dielectric layer over FET P$^+$ doped polysilicon gate electrodes on semiconductor integrated circuits,'' U.S. Patent 5\,707\,896.
+\bibitem{mitbf} J. Hoyt, ``Lecture 15,'' 6.774 Physics of Microfabrication: Front End Processing (transcript), Massachusetts Institute of Technology, MIT OpenCourseWare, Fall 2004. [Online]. Available: \url{https://ocw.mit.edu/courses/6-774-physics-of-microfabrication-front-end-processing-fall-2004/1SYQFQEvgDtfhesvI1gnlrNLzHpjv3kUB_transcript.pdf}
+\bibitem{lddphos} ``CMOS sidewall oxide-lightly doped drain process,'' U.S. Patent 5\,141\,890.
+\bibitem{shadow} G. Krieger, G. Spadini, P. P. Cuevas, and J. Schuur, ``Shadowing effects due to tilted arsenic source/drain implant.'' [Online]. Available: \url{https://search.isc.ac/inventory/49/956053.htm}
+\bibitem{spmask} ``LDD CMOS process,'' U.S. Patent 4\,753\,898.
+\bibitem{spself} ``Method of forming a selective spacer in a semiconductor device,'' U.S. Patent 7\,704\,835.
+\bibitem{spfig} ``Method of forming spacers of multiple widths,'' U.S. Patent 6\,316\,304, FIGS.\ 1 and 2.
+\bibitem{spside} ``Method of making a semiconductor integrated device having gate sidewall structure,'' U.S. Patent 5\,338\,699.
+\bibitem{npas} ``Fabrication of CMOS Integrated Circuits,'' Chapter 3, slide 131, NPTEL, India. [Online]. Available: \url{https://archive.nptel.ac.in/content/storage2/courses/117103066/chap3/slides/slide131.htm}
+\bibitem{plumdiff} J. D. Plummer, M. D. Deal, and P. B. Griffin, ``Diffusion---Chapter 7,'' lecture slides for \emph{Silicon VLSI Technology: Fundamentals, Practice and Modeling}, Prentice Hall. [Online]. Available: \url{http://apachepersonal.miun.se/~gorthu/Plummer/Material/Plummer/0130407836_ppt07.pdf}
+\bibitem{nptelrta} ``Ion Implantation---Non Idealities,'' Module 7, Lecture 28, NPTEL, India. [Online]. Available: \url{https://archive.nptel.ac.in/content/storage2/courses/103106075/Courses/7_5.html}
+\bibitem{mosis} ``MOSIS Wafer Acceptance Tests, Run T85R, AMIS SCN05, 0.5 microns,'' University of Rhode Island. [Online]. Available: \url{https://www.ele.uri.edu/Courses/ele539/T85R.txt}
+\bibitem{ildiso} ``Method for simplifying the manufacture of an interlayer dielectric stack,'' U.S. Patent 5\,795\,820.
+\bibitem{ildfig} ``Oxygen-rich layers underlying BPSG,'' U.S. Patent 8\,114\,741.
+\bibitem{ildflat} ``Interlayer dielectric planarization process,'' U.S. Patent 6\,184\,159.
+\bibitem{ctshort} ``Method for manufacturing a MOSIC having self-aligned contact holes,'' U.S. Patent 4\,810\,666.
+\bibitem{saral} K. Saraswat, ``Al Interconnect,'' EE 311 lecture notes, Stanford University. [Online]. Available: \url{https://web.stanford.edu/class/ee311/NOTES/Interconnect_Al.pdf}
+\bibitem{berkmet} M. C. Wu, ``Lecture 9: Metallization,'' EE 143 Microfabrication Technologies, University of California, Berkeley, Fall 2016. [Online]. Available: \url{https://inst.eecs.berkeley.edu/~ee143/fa16/lectures/Lecture09-Metalization.pdf}
+\bibitem{mks} MKS Instruments, ``Metal Thin Films for Contacts and Interconnects.'' [Online]. Available: \url{https://www.mks.com/n/metal-thin-films}
+\bibitem{sarcon} K. Saraswat, ``Metal/Semiconductor Ohmic Contacts,'' EE 311 lecture notes, Stanford University. [Online]. Available: \url{https://web.stanford.edu/class/ee311/NOTES/Contacts.pdf}
+\bibitem{taps} M. McDermott, ``Lecture 2: CMOS Fabrication,'' VLSI-1 class notes, Electrical and Computer Engineering, The University of Texas at Austin. [Online]. Available: \url{https://users.ece.utexas.edu/~mcdermot/vlsi1/main/lectures/lecture_2.pdf}
+\bibitem{extractman} Silvaco International, ``Extract,'' user's manual chapter 2, pp. 2-7 to 2-18. [Online]. Available: \url{https://www.academia.edu/7294305/Extract}
+\bibitem{zhou} X. Zhou and K. Y. Lim, ``Experimental determination of electrical, metallurgical, and physical gate lengths of submicron MOSFET's,'' in \emph{Proc. Modeling and Simulation of Microsystems (MSM)}, 2001. [Online]. Available: \url{https://briefs.techconnect.org/wp-content/volumes/MSM2001/pdf/345.pdf}
+\bibitem{mitrs} ``Physics of Microfabrication: Front End Processing,'' course 6.774, lecture transcript on dopant diffusion, MIT OpenCourseWare, Fall 2004. [Online]. Available: \url{https://ocw.mit.edu/courses/6-774-physics-of-microfabrication-front-end-processing-fall-2004/1usKzT5lXIFBbXrwHd6MmOD3PbE3Z9HPO_transcript.pdf}
+\bibitem{atlas} Silvaco International, \emph{ATLAS User's Manual: Device Simulation Software}, Santa Clara, CA, USA, 2004, pp. 2-28 to 2-34, 2-38 to 2-45, 3-46 to 3-48, 3-63 to 3-65. [Online]. Available: \url{https://www.eng.buffalo.edu/~wie/silvaco/atlas_user_manual.pdf}
+\bibitem{berkss} ``Discussion 9,'' EE 105, University of California, Berkeley, Spring 2008, sec. 1.4. [Online]. Available: \url{https://inst.eecs.berkeley.edu/~ee105/sp08/discussions/discussion9.pdf}
+\bibitem{unminv} P. Zarkesh-Ha, ``Lecture 11,'' ECE 321, University of New Mexico, slide 12. [Online]. Available: \url{https://www.unm.edu/~pzarkesh/ECE321/lectures/lecture11.pdf}
+\bibitem{mitinv} ``Lecture 12,'' 6.012 Microelectronic Devices and Circuits, MIT OpenCourseWare, Fall 2005, slides 6--8. [Online]. Available: \url{https://www.ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2005/74c08e0cdcdab837d4eaceaf2384d646_lec12.pdf}
+\end{thebibliography}
+\end{document}
